@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>MadeToPost v9</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: warm, calm, encouraging; one clear action per screen
+IDEA: a friendly craft-market helper that walks you from photo to posted
+PICTURE: the vendor's own photo, large, dressed in the chosen look
+COLOUR and TYPE: two switchable styles (Bright: white + teal; Bold: deep plum + coral), Nunito + Caveat for handwritten looks
+LAYOUT: full-screen steps, progress on top, one big button at the bottom
+*/
+:root{--bg:#FFFFFF;--soft:#F2F6F6;--ink:#1E2A2E;--mute:#6B7B80;--line:#E3EAEA;--acc:#2FA9A9;--acc-ink:#fff;--acc-soft:#E2F4F4;--card:#fff;--shadow:0 6px 24px rgba(30,42,46,.08)}
+.bold{--bg:#2B1F3A;--soft:#382A4B;--ink:#FFF7F0;--mute:#C9B8D9;--line:#4A3A60;--acc:#FF7A59;--acc-ink:#2B1F3A;--acc-soft:#4A2F45;--card:#352848;--shadow:0 8px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{height:100%}
+body{font:16px/1.5 "Nunito",system-ui,sans-serif;background:#141414;display:flex;align-items:center;justify-content:center;padding:24px}
+.phone{width:390px;height:844px;background:var(--bg);color:var(--ink);border-radius:46px;overflow:hidden;position:relative;box-shadow:0 0 0 10px #222,0 30px 80px rgba(0,0,0,.6)}
+@media(max-width:520px){body{padding:0;display:block;background:var(--bg)}.phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}}
+.view{position:absolute;inset:0;display:none;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.view.on{display:flex;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}}
+.body{flex:1;overflow-y:auto;padding:18px 20px 24px}
+.body::-webkit-scrollbar{display:none}
+.foot{padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+h1{font-size:30px;font-weight:900;line-height:1.1}
+h2{font-size:25px;font-weight:900;line-height:1.15;margin-bottom:4px}
+.sub{color:var(--mute);font-weight:700;font-size:15px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:56px;border:none;border-radius:18px;background:var(--acc);color:var(--acc-ink);font:900 18px "Nunito",sans-serif;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.btn.ghost{background:var(--soft);color:var(--ink)}
+.link{background:none;border:none;color:var(--acc);font:800 15px "Nunito",sans-serif;cursor:pointer;padding:10px 4px}
+.top{display:flex;align-items:center;gap:12px;padding:12px 16px 4px}
+.back{width:44px;height:44px;border-radius:50%;border:none;background:var(--soft);color:var(--ink);font:900 20px "Nunito",sans-serif;cursor:pointer;flex:none}
+.prog{flex:1;display:flex;gap:6px}.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}.prog i.on{background:var(--acc)}
+.stepno{font-size:13px;font-weight:900;color:var(--mute);width:44px;text-align:right}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:3px;gap:2px}
+.seg button{flex:1;border:none;background:none;color:var(--mute);font:900 13px "Nunito",sans-serif;padding:8px 6px;border-radius:11px;cursor:pointer;min-height:38px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.optbar{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:12px;font-weight:900;color:var(--mute)}
+.optbar .seg{flex:1}
+/* home */
+.shop{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.av{width:48px;height:48px;border-radius:16px;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:none}
+.shop b{display:block;font-size:16px}.shop span{font-size:13px;color:var(--mute);font-weight:700}
+.style{margin-left:auto}
+.hero{border-radius:28px;padding:26px 22px;background:var(--acc);color:var(--acc-ink);box-shadow:var(--shadow);cursor:pointer;margin-top:18px}
+.hero p{font-weight:800;opacity:.85;margin-top:6px}
+.hero .go{margin-top:18px;display:inline-flex;background:var(--acc-ink);color:var(--acc);border-radius:16px;padding:12px 18px;font-weight:900}
+.sec{font-size:13px;font-weight:900;color:var(--mute);margin:22px 0 8px}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;margin-bottom:10px}
+.row .ic{width:46px;height:46px;border-radius:14px;background:var(--acc-soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.row b{display:block}.row span{font-size:13px;color:var(--mute);font-weight:700}
+.tabs{display:flex;border-top:1px solid var(--line);background:var(--bg);padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;border:none;background:none;color:var(--mute);font:800 12px "Nunito",sans-serif;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;cursor:pointer;min-height:52px}
+.tabs button.on{color:var(--acc)}.tabs svg{width:24px;height:24px}
+/* photos */
+.drop{margin-top:16px;border:2.5px dashed var(--acc);border-radius:28px;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--acc-soft);cursor:pointer;text-align:center;padding:20px}
+.drop .big{width:76px;height:76px;border-radius:24px;background:var(--acc);color:var(--acc-ink);display:flex;align-items:center;justify-content:center}
+.drop b{font-size:20px}.drop span{color:var(--mute);font-weight:700;font-size:14px}
+.main-ph{margin-top:16px;width:100%;aspect-ratio:1;border-radius:24px;object-fit:cover;display:block;background:var(--soft)}
+.strip{display:flex;gap:8px;margin-top:10px;overflow-x:auto}.strip::-webkit-scrollbar{display:none}
+.strip img,.strip .add{width:62px;height:62px;border-radius:14px;object-fit:cover;flex:none;border:3px solid transparent;cursor:pointer}
+.strip img.on{border-color:var(--acc)}
+.strip .add{display:flex;align-items:center;justify-content:center;background:var(--soft);color:var(--acc);font-size:26px;font-weight:700}
+.hint{font-size:14px;color:var(--mute);font-weight:700;margin-top:8px}
+/* what */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 12px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:22px;padding:8px 14px;font:800 15px "Nunito",sans-serif;cursor:pointer;white-space:nowrap}
+.chip.on{border-color:var(--acc);background:var(--acc-soft)}
+.cats .chip,.tones .chip{flex:none}
+textarea,.inp{width:100%;border:2px solid var(--line);border-radius:18px;padding:12px 14px;font:700 17px/1.45 "Nunito",sans-serif;color:var(--ink);background:var(--card);resize:none;outline:none}
+textarea{min-height:110px}
+textarea:focus,.inp:focus{border-color:var(--acc)}
+/* look */
+.bigprev{position:relative;margin-top:10px}
+.bigprev canvas{width:100%;aspect-ratio:1;border-radius:22px;display:block;box-shadow:var(--shadow)}
+.reelbadge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:900;padding:4px 10px;border-radius:10px;display:none}
+.cats{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:0 20px}.cats::-webkit-scrollbar{display:none}
+.lstrip{display:flex;gap:10px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scroll-snap-type:x mandatory}.lstrip::-webkit-scrollbar{display:none}
+.lk{flex:none;width:108px;scroll-snap-align:start;cursor:pointer;text-align:center}
+.lk canvas{width:108px;height:108px;border-radius:16px;border:3px solid transparent;display:block}
+.lk.on canvas{border-color:var(--acc)}
+.lk span{display:block;font-size:12px;font-weight:900;margin-top:4px}
+.custom{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:16px}
+.custom h3{font-size:15px;font-weight:900;margin-bottom:8px}
+.fld{margin-bottom:10px}.fld label{display:block;font-size:13px;font-weight:900;color:var(--mute);margin-bottom:4px}
+.fld .inp{font-size:16px;padding:10px 12px;border-radius:14px}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 2px var(--line);cursor:pointer}
+.sw button.on{box-shadow:0 0 0 3px var(--acc)}
+.swl{font-size:12px;font-weight:800;color:var(--mute);margin:6px 0 0}
+/* post screen shared */
+.wfy{display:inline-flex;gap:6px;align-items:center;font-size:13px;font-weight:900;color:var(--acc);background:var(--acc-soft);padding:5px 10px;border-radius:12px}
+.tones{display:flex;gap:8px;margin-top:10px;overflow-x:auto}.tones::-webkit-scrollbar{display:none}
+.tones .chip{font-size:14px;padding:6px 12px}
+.dd{position:relative;margin-top:16px}
+.ddbtn{width:100%;display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;font:800 16px "Nunito",sans-serif;color:var(--ink);cursor:pointer;text-align:left;min-height:54px}
+.ddbtn small{display:block;font-size:12px;color:var(--mute);font-weight:900}
+.ddbtn .car{margin-left:auto;font-size:14px;transition:transform .2s}
+.dd.open .car{transform:rotate(180deg)}
+.dd.open .ddbtn{border-color:var(--acc)}
+.ddlist{display:none;background:var(--card);border:2px solid var(--acc);border-top:none;border-radius:0 0 16px 16px;margin-top:-10px;padding:12px 6px 6px}
+.dd.open .ddlist{display:block}
+.dd.open .ddbtn{border-radius:16px 16px 0 0}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:12px;cursor:pointer}
+.opt .pi{width:36px;height:36px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+.opt b{flex:1}
+.tick{width:26px;height:26px;border-radius:8px;border:2.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--acc-ink)}
+.opt.on .tick{background:var(--acc);border-color:var(--acc)}.opt.on .tick::after{content:"✓"}
+/* option A: app preview */
+.igcard{background:#fff;color:#111;border-radius:18px;overflow:hidden;border:1px solid #e5e5e5;margin-top:12px}
+.ighead{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:13px;font-weight:900}
+.ighead i{width:30px;height:30px;border-radius:50%;background:linear-gradient(45deg,#f9a825,#e1306c);display:block;padding:2px}
+.ighead i b{display:block;width:100%;height:100%;border-radius:50%;background:#E2F4F4;border:2px solid #fff}
+.igcard img{width:100%;aspect-ratio:1;display:block;object-fit:cover}
+.igact{padding:8px 12px 2px;font-size:20px;letter-spacing:6px}
+.igcap{padding:2px 12px 12px;font-size:14px;font-weight:600;white-space:pre-wrap;line-height:1.4}
+.igcap b{font-weight:900}
+.editcap{margin-top:8px}
+.from{font-size:14px;font-weight:700;color:var(--mute);margin-top:10px;line-height:1.4}
+.from q{color:var(--ink);font-weight:900}
+/* option B: chat */
+.chat{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.thumbrow{display:flex;justify-content:center}.thumbrow img{width:150px;height:150px;border-radius:18px;object-fit:cover;box-shadow:var(--shadow)}
+.bub{max-width:86%;padding:10px 14px;border-radius:20px;font-weight:700;font-size:15px}
+.bub small{display:block;font-size:11px;font-weight:900;opacity:.7;margin-bottom:2px}
+.me{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:6px}
+.bot{align-self:flex-start;background:var(--soft);color:var(--ink);border-bottom-left-radius:6px;width:86%}
+.bot textarea{background:var(--card);margin-top:6px;font-size:15px;min-height:0}
+/* option C: numbered */
+.blk{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-top:12px}
+.blk h3{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;margin-bottom:10px}
+.blk h3 i{width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font-style:normal;font-size:13px;display:flex;align-items:center;justify-content:center}
+.blk .pv{display:flex;gap:12px;align-items:center}
+.blk .pv img{width:96px;height:96px;border-radius:14px;object-fit:cover;flex:none}
+.youwrote{background:var(--soft);border-radius:14px;padding:10px 12px;font-size:14px;font-weight:700;color:var(--mute)}
+.youwrote b{display:block;color:var(--ink);font-size:15px}
+.arrow{text-align:center;font-size:13px;font-weight:900;color:var(--acc);margin:6px 0}
+/* sheets */
+.ov{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:50}
+.ov.on{display:flex}
+.sheet{background:var(--bg);color:var(--ink);width:100%;border-radius:28px 28px 0 0;padding:14px 20px calc(20px + env(safe-area-inset-bottom,0px));max-height:96%;overflow-y:auto}
+.sheet .btn{margin-top:10px}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px}
+.x{width:40px;height:40px;border-radius:50%;border:none;background:var(--soft);color:var(--ink);font-size:16px;cursor:pointer}
+.gt{font-size:22px;font-weight:900;margin:12px 0 4px;line-height:1.2}
+.gx{font-size:16px;font-weight:700;color:var(--mute)}
+/* phone mockups in the guide */
+.mock{background:#111;border-radius:22px;padding:8px;height:230px;margin-top:10px}
+.scr{background:#fff;color:#222;border-radius:15px;height:100%;position:relative;overflow:hidden;font-size:12px;font-weight:800}
+.bar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #eee;font-weight:900}
+.ph{background:linear-gradient(135deg,#2FA9A9,#6478B4);border-radius:6px}
+.sl{padding:10px 12px;border-bottom:1px solid #eee}
+.ios{background:#f2f2f7;height:100%;padding:10px}
+.ios .hd{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px;font-size:12px}
+.ios .hd i{width:38px;height:38px;border-radius:8px;display:block}
+.ios .apps{display:flex;gap:12px;padding:12px 4px 6px}
+.ios .app{width:52px;text-align:center;font-size:10px;font-weight:700;color:#333}
+.ios .app b{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;margin-bottom:4px;color:#fff;font-size:22px}
+.ios .acts{background:#fff;border-radius:12px;margin-top:6px}
+.ios .acts div{padding:9px 12px;border-bottom:1px solid #eee;font-size:12px}
+.tap{position:absolute;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;border:4px solid #FFB020;box-shadow:0 0 0 7px rgba(255,176,32,.3);animation:pu 1.2s infinite;cursor:pointer;background:rgba(255,176,32,.08)}
+.tap::after{content:"Tap here";position:absolute;top:62px;left:50%;transform:translateX(-50%);background:#FFB020;color:#222;font-size:11px;font-weight:900;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.tap.hold::after{content:"Press and hold here"}
+@keyframes pu{50%{transform:scale(1.12)}}
+.tapped{animation:none;background:#FFB020}
+.checklist{list-style:none;margin-top:10px}
+.checklist li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;font-weight:800}
+.checklist li i{width:32px;height:32px;border-radius:50%;background:var(--acc-soft);color:var(--acc);font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.checklist li em{font-style:normal;margin-left:auto;font-size:20px}
+.steps3{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.steps3 span{background:var(--soft);border-radius:12px;padding:6px 10px;font-weight:900;font-size:14px}
+.away{position:absolute;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;color:#fff}
+.away.on{display:flex}
+.away .btn{background:#fff;color:#222;width:auto;padding:0 24px}
+.stk{display:block;width:100%;text-align:left;background:var(--soft);color:var(--ink);border:none;border-radius:14px;margin-top:8px;padding:0 14px;min-height:50px;font:800 15px "Nunito",sans-serif;cursor:pointer}
+.big-emoji{font-size:46px;text-align:center}
+.center{text-align:center}
+/* summary */
+.sum{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-top:14px}
+.sumhd{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:900}
+.sumhd .pi{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.sumhd .st{margin-left:auto;font-size:13px;color:var(--acc)}
+.sum img.main{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.sum .more{display:flex;gap:6px;padding:8px 14px 0}.sum .more img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.sum .cap{padding:10px 14px 14px;font-size:14px;font-weight:600;white-space:pre-wrap;line-height:1.4}
+.reelbox{position:relative;width:62%;margin:0 auto;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#000}
+.reelbox img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .4s}
+.reelbox img.on{opacity:1}
+.reelbox .rl{position:absolute;left:8px;bottom:8px;color:#fff;font-size:12px;font-weight:900;text-shadow:0 1px 4px #000}
+.notyet{margin-top:14px;background:var(--soft);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-weight:800}
+.notyet button{margin-left:auto;border:none;background:var(--acc);color:var(--acc-ink);font:900 14px "Nunito",sans-serif;border-radius:12px;padding:8px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-top:16px}
+.grid div{aspect-ratio:1;border-radius:12px;background:var(--soft);overflow:hidden;position:relative}
+.grid img{width:100%;height:100%;object-fit:cover}
+.grid em{position:absolute;left:6px;bottom:6px;font-style:normal;font-size:10px;font-weight:900;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:8px}
+.field{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px;margin-top:14px}
+.field div{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-weight:800}
+.field div:last-child{border-bottom:none}.field span{color:var(--mute);font-weight:700}
+.note{position:absolute;left:0;right:0;top:0;z-index:80;background:#1E2A2E;color:#fff;font:800 12px "Nunito",sans-serif;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px}
+.note button{background:none;border:none;color:#7fe0e0;font:900 12px "Nunito",sans-serif;margin-left:6px;padding:4px}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="note" id="note">Tester with sample names. Sharing really opens your apps.<button id="noteOk">OK</button></div>
+
+  <section class="view on" id="v-home">
+    <div class="body">
+      <div class="shop"><div class="av">W</div><div><b>Willow &amp; Thread</b><span>Booth #42</span></div>
+        <div class="seg style" id="styleSeg"><button class="on" data-s="bright">Bright</button><button data-s="bold">Bold</button></div></div>
+      <h1>Hi there! What are we sharing today?</h1>
+      <div class="hero" id="heroBtn"><h1 style="font-size:28px">Make a post</h1><p>Photo, look, caption, done. About a minute.</p><div class="go">Start with a photo →</div></div>
+      <div class="sec">More</div>
+      <div class="row" data-v="v-posts"><div class="ic">📝</div><div><b>My posts</b><span>See what you've shared</span></div></div>
+    </div>
+    <nav class="tabs" data-tabs></nav>
+  </section>
+
+  <section class="view" id="v-photos">
+    <div class="top"><button class="back" data-back="v-home" aria-label="Back">←</button><div class="prog"></div><div class="stepno"></div></div>
+    <div class="body">
+      <h2>Add your photos</h2><p class="sub">Pick one or more. Pick 2 or more for a collage or a Reel.</p>
+      <div id="pickEmpty">
+        <div class="drop" id="dropBtn"><div class="big"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg></div><b>Open my photos</b><span>Your gallery or camera</span></div>
+        <div class="center"><button class="link" id="sampleBtn">No photo handy? Use samples</button></div>
+      </div>
+      <div id="pickFull" style="display:none"><img class="main-ph" id="mainPh" alt="Your photo"><div class="strip" id="strip"></div><div class="hint" id="pickCount"></div></div>
+      <input type="file" id="pick" accept="image/*" multiple hidden>
+    </div>
+    <div class="foot"><button class="btn" id="n1" disabled>Next</button></div>
+  </section>
+
+  <section class="view" id="v-what">
+    <div class="top"><button class="back" data-back="v-photos" aria-label="Back">←</button><div class="prog"></div><div class="stepno"></div></div>
+    <div class="body">
+      <h2>What's this post about?</h2><p class="sub">Tap an idea or write a few words. We'll write the caption from this.</p>
+      <div class="chips" id="ideas"></div>
+      <textarea id="desc" placeholder="e.g. New spring earrings, hand-painted clay"></textarea>
+    </div>
+    <div class="foot"><button class="btn" id="n2" disabled>Next</button></div>
+  </section>
+
+  <section class="view" id="v-look">
+    <div class="top"><button class="back" data-back="v-what" aria-label="Back">←</button><div class="prog"></div><div class="stepno"></div></div>
+    <div class="body">
+      <div style="display:flex;align-items:center;gap:10px"><h2 style="flex:1;margin:0">Pick a look</h2>
+        <div class="seg" id="fmtSeg" style="width:150px"><button class="on" data-f="post">Post</button><button data-f="reel">Reel</button></div></div>
+      <div class="bigprev"><canvas id="bigCv" width="900" height="900"></canvas><div class="reelbadge" id="reelBadge">▶ Reel preview</div></div>
+      <div class="cats" id="cats"></div>
+      <div class="lstrip" id="lstrip"></div>
+      <div class="custom" id="custom"></div>
+    </div>
+    <div class="foot"><button class="btn" id="n3">Next</button></div>
+  </section>
+
+  <section class="view" id="v-cap">
+    <div class="top"><button class="back" data-back="v-look" aria-label="Back">←</button><div class="prog"></div><div class="stepno"></div></div>
+    <div class="body">
+      <h2>Check and post</h2>
+      <div class="optbar">Layout <div class="seg" id="capOpt"><button class="on" data-o="A">A · App preview</button><button data-o="B">B · Chat</button><button data-o="C">C · Steps</button></div></div>
+      <div id="capArea"></div>
+    </div>
+    <div class="foot"><button class="btn" id="postBtn">Post it</button></div>
+  </section>
+
+  <section class="view" id="v-done">
+    <div class="body">
+      <div class="big-emoji" style="text-align:left">🎉</div>
+      <h1>All done!</h1><p class="sub" id="doneSub"></p>
+      <div id="sumList"></div>
+      <div id="notYet"></div>
+      <div style="display:grid;gap:10px;margin-top:18px"><button class="btn" id="again">Make another post</button><button class="btn ghost" data-v="v-home">Back to home</button></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-posts">
+    <div class="body"><h1>My posts</h1><div class="grid" id="grid"></div></div>
+    <nav class="tabs" data-tabs></nav>
+  </section>
+
+  <section class="view" id="v-profile">
+    <div class="body"><h1>Profile</h1>
+      <div class="field"><div>Shop name <span>Willow &amp; Thread</span></div><div>Booth <span>#42</span></div><div>Market <span>Sample Makers Market</span></div></div>
+    </div>
+    <nav class="tabs" data-tabs></nav>
+  </section>
+
+  <div class="ov" id="o-guide"><div class="sheet">
+    <div class="gtop"><span id="gHead"></span><button class="x" data-off="o-guide" aria-label="Close">✕</button></div>
+    <div class="optbar">Guide <div class="seg" id="gOpt"><button class="on" data-g="A">A · Checklist</button><button data-g="B">B · Practice</button><button data-g="C">C · Quick</button></div></div>
+    <div id="gArea"></div>
+  </div></div>
+  <div class="away" id="away"><div class="big-emoji">📱</div><div class="gt" id="awayT" style="color:#fff"></div><div style="font-weight:700;opacity:.9">On a phone, the app opens here with your post waiting. This computer can't open it.</div><button class="btn" id="awayBack">← Back to MadeToPost</button></div>
+  <div class="ov" id="o-back"><div class="sheet center">
+    <div class="big-emoji">👋</div><div class="gt" id="bTitle"></div>
+    <button class="btn" id="bYes">Yes, it's posted 🎉</button><button class="btn ghost" id="bStuck">No, I got stuck</button>
+    <div id="stuckList" style="display:none;text-align:left;margin-top:10px"></div>
+  </div></div>
+  <div class="ov" id="o-next"><div class="sheet center">
+    <div class="big-emoji">✅</div><div class="gt" id="nTitle"></div><div class="gx" id="nText"></div>
+    <button class="btn" id="nGo"></button><button class="btn ghost" id="nSkip"></button>
+  </div></div>
+  <div class="ov" id="o-msg"><div class="sheet center">
+    <div class="gt" id="mTitle"></div><div class="gx" id="mText"></div><button class="btn" data-off="o-msg">OK</button>
+  </div></div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const SHOP = "Willow & Thread", HANDLE = "willowandthread", BOOTH = "#42", MARKET = "Sample Makers Market";
+const S = { files: [], imgs: [], cur: 0, desc: "", look: "dropped", cat: "All", fmt: "post", color: "#2FA9A9", tone: "Fun", variant: 0, caption: "",
+  plats: { ig: true, fb: true, tt: false }, capOpt: "A", gOpt: "A", posts: [], fields: {} };
+const PL = { ig: { name: "Instagram", color: "linear-gradient(45deg,#f9a825,#e1306c,#7b2ff7)", glyph: "◎" }, fb: { name: "Facebook", color: "#1877F2", glyph: "f" }, tt: { name: "TikTok", color: "#111", glyph: "♪" } };
+const on = id => $(id).classList.add("on"), off = id => $(id).classList.remove("on");
+
+/* ── navigation ── */
+const FLOW = ["v-photos", "v-what", "v-look", "v-cap"];
+const TABS = [["v-home", "Home", '<path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>'], ["v-posts", "My posts", '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'], ["v-profile", "Profile", '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>']];
+document.querySelectorAll("[data-tabs]").forEach(n => n.innerHTML = TABS.map(([v, l, p]) => `<button data-v="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>${l}</button>`).join(""));
+let reelTimer = null;
+function go(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === id));
+  document.querySelectorAll(".tabs [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === id));
+  const i = FLOW.indexOf(id);
+  if (i >= 0) { const v = $(id); v.querySelector(".prog").innerHTML = FLOW.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join(""); v.querySelector(".stepno").textContent = `${i + 1} of 4`; }
+  clearInterval(reelTimer);
+  if (id === "v-look") { drawLookStep(); }
+  if (id === "v-cap") { writeCaption(false); renderCap(); }
+  if (id === "v-posts") drawPosts();
+  const b = $(id).querySelector(".body"); if (b) b.scrollTop = 0;
+}
+document.addEventListener("click", e => {
+  const v = e.target.closest("[data-v]"); if (v) return go(v.dataset.v);
+  const b = e.target.closest("[data-back]"); if (b) return go(b.dataset.back);
+  const o = e.target.closest("[data-off]"); if (o) return off(o.dataset.off);
+});
+$("noteOk").onclick = () => $("note").remove();
+$("heroBtn").onclick = startFlow;
+$("again").onclick = startFlow;
+function startFlow() { S.files = []; S.imgs = []; S.cur = 0; S.desc = ""; S.fields = {}; S.caption = ""; $("desc").value = ""; document.querySelectorAll("#ideas .chip").forEach(c => c.classList.remove("on")); $("n2").disabled = true; showPhotos(); go("v-photos"); }
+$("styleSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; segOn($("styleSeg"), b); document.documentElement.classList.toggle("bold", b.dataset.s === "bold"); };
+function segOn(seg, b) { seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }
+
+/* ── step 1: photos ── */
+const loadImg = f => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = URL.createObjectURL(f); });
+$("dropBtn").onclick = () => $("pick").click();
+$("pick").addEventListener("change", async e => {
+  const files = [...e.target.files]; if (!files.length) return;
+  const imgs = await Promise.all(files.map(loadImg));
+  files.forEach((f, k) => { S.files.push(f); S.imgs.push(imgs[k]); }); e.target.value = ""; showPhotos();
+});
+function showPhotos() {
+  const has = S.files.length > 0;
+  $("pickEmpty").style.display = has ? "none" : ""; $("pickFull").style.display = has ? "" : "none"; $("n1").disabled = !has;
+  if (!has) return;
+  const im = S.imgs[S.cur]; $("mainPh").src = im ? im.src : "";
+  $("strip").innerHTML = S.imgs.map((m, k) => m ? `<img src="${m.src}" data-k="${k}" class="${k === S.cur ? "on" : ""}" alt="">` : `<div class="add" data-k="${k}">✓</div>`).join("") + `<div class="add" id="addMore">+</div>`;
+  $("pickCount").textContent = `${S.files.length} photo${S.files.length > 1 ? "s" : ""}. ${S.files.length > 1 ? "Tap one to make it the main photo." : "Tap + to add more."}`;
+}
+$("strip").onclick = e => { if (e.target.id === "addMore") return $("pick").click(); const k = e.target.dataset.k; if (k == null) return; S.cur = +k; showPhotos(); };
+$("sampleBtn").onclick = async () => {
+  const pals = [["#F4C9B8", "#B8D8D0", ["#E07A5F", "#3D8B8B", "#F2CC8F"]], ["#D9E4F5", "#F5E1EC", ["#6C5B7B", "#C06C84", "#F8B195"]], ["#E8F0D8", "#F7E6C4", ["#81B29A", "#E07A5F", "#3D405B"]]];
+  for (const [a, b, dots] of pals) {
+    const c = document.createElement("canvas"); c.width = c.height = 1080; const g = c.getContext("2d");
+    const gr = g.createLinearGradient(0, 0, 1080, 1080); gr.addColorStop(0, a); gr.addColorStop(1, b); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1080);
+    dots.forEach((col, k) => { const x = 330 + k * 210, y = 470 + (k % 2) * 160; g.fillStyle = col; g.beginPath(); g.arc(x, y, 140, 0, 7); g.fill(); g.fillStyle = "rgba(255,255,255,.35)"; g.beginPath(); g.arc(x - 40, y - 40, 36, 0, 7); g.fill(); });
+    const f = await new Promise(r => c.toBlob(bl => r(new File([bl], "sample.jpg", { type: "image/jpeg" })), "image/jpeg", .92));
+    S.files.push(f); S.imgs.push(await loadImg(f));
+  }
+  showPhotos();
+};
+$("n1").onclick = () => go("v-what");
+
+/* ── step 2: what ── */
+const IDEAS = ["New item", "At my booth today", "Sale", "Behind the scenes", "Thank you", "Custom orders open"];
+const IDEA_CAT = { "New item": "New", "At my booth today": "Event", "Sale": "Sale", "Behind the scenes": "New", "Thank you": "Thanks", "Custom orders open": "New" };
+$("ideas").innerHTML = IDEAS.map(t => `<button class="chip">${t}</button>`).join("");
+$("ideas").onclick = e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  $("ideas").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c));
+  $("desc").value = c.textContent + ": "; $("desc").focus(); onDesc();
+  const cat = IDEA_CAT[c.textContent]; if (cat) { S.cat = cat; S.look = LOOKS.find(l => l.cat === cat).id; }
+};
+function onDesc() { S.desc = $("desc").value.trim(); $("n2").disabled = S.desc.replace(/:$/, "").length < 2; }
+$("desc").addEventListener("input", onDesc);
+$("n2").onclick = () => { S.fields.head = undefined; go("v-look"); };
+
+/* ── step 3: looks ── */
+const F = (w, s, fam) => `${w} ${Math.round(s)}px ${fam || "Nunito"}, sans-serif`;
+function cover(g, img, x, y, w, h) {
+  if (!img) { g.fillStyle = "#ccc"; g.fillRect(x, y, w, h); return; }
+  const r = Math.max(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * r, ih = img.naturalHeight * r;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); g.restore();
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function T(g, t, x, y, size, opt = {}) {
+  g.font = F(opt.w || 900, size, opt.fam); let s = size;
+  if (opt.max) while (g.measureText(t).width > opt.max && s > 8) { s -= 2; g.font = F(opt.w || 900, s, opt.fam); }
+  g.textAlign = opt.align || "left"; g.fillStyle = opt.color || "#fff";
+  if (opt.shadow) { g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = size * .25; }
+  g.fillText(t, x, y); g.shadowBlur = 0;
+}
+const fv = k => (S.fields[k] !== undefined ? S.fields[k] : DEF[k]());
+const DEF = {
+  head: () => { const m = S.desc.match(/^([^:]+):\s*(.*)$/); const d = (m ? (m[2] || m[1]) : S.desc).trim(); return (d || "Just arrived").replace(/^./, c => c.toUpperCase()).slice(0, 30); },
+  price: () => "$28", was: () => "$35", pct: () => "20%", when: () => "This Saturday", where: () => MARKET,
+  quote: () => "I get compliments every time I wear them!"
+};
+const LOOKS = [
+  { id: "dropped", name: "Just dropped", cat: "New", fields: ["head"], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W, W); const gr = g.createLinearGradient(0, 0, 0, W * .45); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, W * .45);
+    T(g, "JUST", W * .06, W * .14, W * .12); T(g, "DROPPED", W * .06, W * .25, W * .12, { color: S.color });
+    g.fillStyle = "#fff"; rr(g, W * .06, W * .84, W * .88, W * .1, W * .05); g.fill(); T(g, fv("head"), W * .5, W * .905, W * .045, { color: "#1E2A2E", align: "center", max: W * .8 }); } },
+  { id: "tag", name: "Price tag", cat: "New", fields: ["head", "price"], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W, W); g.save(); g.translate(W * .7, W * .74); g.rotate(-.18);
+    g.fillStyle = S.color; rr(g, -W * .2, -W * .12, W * .42, W * .24, W * .04); g.fill();
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(-W * .15, 0, W * .02, 0, 7); g.fill();
+    T(g, fv("price"), W * .03, W * .03, W * .11, { align: "center", max: W * .3 }); T(g, fv("head"), W * .03, W * .085, W * .032, { align: "center", w: 800, max: W * .3 }); g.restore(); } },
+  { id: "collage", name: "Collage", cat: "New", fields: ["head"], multi: true, draw(g, W, I) {
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, W); const p = W * .02, n = Math.min(Math.max(I.length, 1), 4), H = W * .82;
+    if (n === 1) cover(g, I[0], p, p, W - 2 * p, H - 2 * p);
+    else if (n === 2) { cover(g, I[0], p, p, W / 2 - 1.5 * p, H - 2 * p); cover(g, I[1], W / 2 + p / 2, p, W / 2 - 1.5 * p, H - 2 * p); }
+    else if (n === 3) { cover(g, I[0], p, p, W * .6 - 1.5 * p, H - 2 * p); cover(g, I[1], W * .6 + p / 2, p, W * .4 - 1.5 * p, H / 2 - 1.5 * p); cover(g, I[2], W * .6 + p / 2, H / 2 + p / 2, W * .4 - 1.5 * p, H / 2 - 1.5 * p); }
+    else { const cw = W / 2 - 1.5 * p, ch = H / 2 - 1.5 * p; I.slice(0, 4).forEach((im, k) => cover(g, im, p + (k % 2) * (cw + p), p + Math.floor(k / 2) * (ch + p), cw, ch)); }
+    g.fillStyle = S.color; g.fillRect(0, H, W, W - H); T(g, fv("head"), W * .05, H + W * .085, W * .06, { max: W * .62 }); T(g, SHOP, W * .95, H + W * .085, W * .035, { align: "right", w: 800 }); } },
+  { id: "polaroid", name: "Polaroid", cat: "New", fields: ["head"], draw(g, W, I) {
+    g.fillStyle = "#F6F1EA"; g.fillRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); g.rotate(-.035); g.shadowColor = "rgba(0,0,0,.2)"; g.shadowBlur = W * .03;
+    g.fillStyle = "#fff"; g.fillRect(-W * .4, -W * .43, W * .8, W * .86); g.shadowBlur = 0; cover(g, I[0], -W * .36, -W * .39, W * .72, W * .64);
+    T(g, fv("head"), 0, W * .34, W * .075, { color: "#333", align: "center", fam: "Caveat", w: 700, max: W * .7 }); g.restore(); } },
+  { id: "burst", name: "% Off", cat: "Sale", fields: ["pct"], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W, W); const cx = W * .74, cy = W * .26, R = W * .2; g.fillStyle = S.color; g.beginPath();
+    for (let k = 0; k < 32; k++) { const a = k / 32 * Math.PI * 2, r = k % 2 ? R * .82 : R; g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } g.closePath(); g.fill();
+    T(g, fv("pct"), cx, cy + W * .01, W * .1, { align: "center", max: R * 1.4 }); T(g, "OFF", cx, cy + W * .075, W * .05, { align: "center" });
+    g.fillStyle = "rgba(0,0,0,.6)"; g.fillRect(0, W * .86, W, W * .14); T(g, "Today only · Booth " + BOOTH, W / 2, W * .945, W * .05, { align: "center" }); } },
+  { id: "drop", name: "Price drop", cat: "Sale", fields: ["head", "was", "price"], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W * .6, W); g.fillStyle = S.color; g.fillRect(W * .6, 0, W * .4, W);
+    T(g, "PRICE", W * .8, W * .26, W * .055, { align: "center" }); T(g, "DROP", W * .8, W * .33, W * .055, { align: "center" });
+    T(g, "was " + fv("was"), W * .8, W * .48, W * .055, { align: "center", w: 800, max: W * .34 }); g.strokeStyle = "#fff"; g.lineWidth = W * .006; g.beginPath(); g.moveTo(W * .66, W * .465); g.lineTo(W * .94, W * .465); g.stroke();
+    T(g, fv("price"), W * .8, W * .64, W * .12, { align: "center", max: W * .34 }); T(g, fv("head"), W * .8, W * .78, W * .035, { align: "center", w: 800, max: W * .34 }); } },
+  { id: "last", name: "Last chance", cat: "Sale", fields: ["head"], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W, W); g.save(); g.translate(W / 2, W * .14); g.rotate(-.05); g.fillStyle = "#111"; g.fillRect(-W * .6, -W * .07, W * 1.2, W * .14);
+    T(g, "LAST CHANCE", 0, W * .035, W * .085, { align: "center", color: S.color }); g.restore();
+    T(g, fv("head"), W * .06, W * .93, W * .065, { shadow: true, max: W * .88 }); } },
+  { id: "findme", name: "Find me at", cat: "Event", fields: ["where", "when"], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W, W * .64); g.fillStyle = S.color; g.fillRect(0, W * .64, W, W * .36);
+    T(g, "FIND ME AT", W * .06, W * .72, W * .04, { w: 800 }); T(g, fv("where"), W * .06, W * .81, W * .075, { max: W * .88 });
+    T(g, fv("when") + " · Booth " + BOOTH, W * .06, W * .9, W * .045, { w: 800, max: W * .88 }); } },
+  { id: "weekend", name: "Save the date", cat: "Event", fields: ["when", "head"], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W, W); g.fillStyle = "#fff"; rr(g, W * .06, W * .06, W * .34, W * .3, W * .04); g.fill(); g.fillStyle = S.color; rr(g, W * .06, W * .06, W * .34, W * .09, W * .04); g.fill(); g.fillRect(W * .06, W * .11, W * .34, W * .04);
+    T(g, "SAVE THE DATE", W * .23, W * .118, W * .03, { align: "center" }); const parts = fv("when").split(" ");
+    T(g, parts[0] || "", W * .23, W * .23, W * .06, { align: "center", color: "#1E2A2E", max: W * .3 }); T(g, parts.slice(1).join(" "), W * .23, W * .31, W * .045, { align: "center", color: "#1E2A2E", w: 800, max: W * .3 });
+    T(g, fv("head"), W * .06, W * .93, W * .065, { shadow: true, max: W * .88 }); } },
+  { id: "spring", name: "Spring florals", cat: "Seasonal", fields: ["head"], draw(g, W, I) {
+    g.fillStyle = "#FDF3F4"; g.fillRect(0, 0, W, W); cover(g, I[0], W * .12, W * .1, W * .76, W * .66);
+    const fl = ["🌸", "🌷", "🌼", "🌿"]; g.font = F(400, W * .08); g.textAlign = "center";
+    for (let k = 0; k < 10; k++) { g.fillText(fl[k % 4], W * (.06 + k * .098), W * .08); g.fillText(fl[(k + 2) % 4], W * (.06 + k * .098), W * .99); }
+    for (let k = 1; k < 8; k++) { g.fillText(fl[k % 4], W * .05, W * (.08 + k * .11)); g.fillText(fl[(k + 1) % 4], W * .95, W * (.08 + k * .11)); }
+    T(g, fv("head"), W / 2, W * .87, W * .08, { color: "#B5466B", align: "center", fam: "Caveat", w: 700, max: W * .76 }); } },
+  { id: "holiday", name: "Holiday", cat: "Seasonal", fields: ["head"], draw(g, W, I) {
+    g.fillStyle = "#B3202A"; g.fillRect(0, 0, W, W); for (let k = 0; k < W; k += W * .08) { g.fillStyle = "rgba(255,255,255,.08)"; g.fillRect(k, 0, W * .03, W); g.fillRect(0, k, W, W * .03); }
+    cover(g, I[0], W * .08, W * .08, W * .84, W * .7); g.fillStyle = "#fff"; g.font = F(400, W * .05); g.textAlign = "center";
+    ["❄", "✦", "❄", "✦", "❄"].forEach((s, k) => g.fillText(s, W * (.15 + k * .175), W * .985));
+    T(g, fv("head"), W / 2, W * .89, W * .08, { align: "center", fam: "Caveat", w: 700, max: W * .84 }); } },
+  { id: "thanks", name: "Thank you", cat: "Thanks", fields: ["head"], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W, W); g.fillStyle = "rgba(0,0,0,.42)"; g.fillRect(0, 0, W, W);
+    T(g, "Thank you!", W / 2, W * .48, W * .16, { align: "center", fam: "Caveat", w: 700 }); T(g, "for shopping small 💛", W / 2, W * .58, W * .05, { align: "center", w: 800 });
+    T(g, SHOP + " · Booth " + BOOTH, W / 2, W * .92, W * .038, { align: "center", w: 800 }); } },
+  { id: "sold", name: "Sold out", cat: "Thanks", fields: [], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W, W); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); g.rotate(-.5);
+    g.fillStyle = S.color; g.fillRect(-W, -W * .08, W * 2, W * .16); T(g, "SOLD OUT", 0, W * .04, W * .11, { align: "center" }); g.restore();
+    T(g, "More coming soon. Thank you!", W / 2, W * .93, W * .05, { align: "center", color: "#1E2A2E" }); } },
+  { id: "review", name: "Customer love", cat: "Thanks", fields: ["quote"], draw(g, W, I) {
+    cover(g, I[0], 0, 0, W, W); g.fillStyle = "#fff"; rr(g, W * .06, W * .6, W * .88, W * .34, W * .04); g.fill();
+    T(g, "★★★★★", W * .11, W * .69, W * .06, { color: "#F4B400" }); const q = "“" + fv("quote") + "”", words = q.split(" "); let line = "", y = W * .77; g.font = F(800, W * .045);
+    for (const w of words) { if (g.measureText(line + w).width > W * .76) { T(g, line, W * .11, y, W * .045, { color: "#1E2A2E", w: 800 }); line = ""; y += W * .058; if (y > W * .9) break; } line += w + " "; }
+    if (y <= W * .9) T(g, line, W * .11, y, W * .045, { color: "#1E2A2E", w: 800 }); } },
+  { id: "clean", name: "Just the photo", cat: "New", fields: [], draw(g, W, I) { cover(g, I[0], 0, 0, W, W); g.fillStyle = "rgba(255,255,255,.9)"; rr(g, W * .05, W * .05, W * .22, W * .075, W * .037); g.fill(); T(g, "Booth " + BOOTH, W * .16, W * .102, W * .038, { color: "#1E2A2E", align: "center" }); } }
+];
+const CATS = ["All", "New", "Sale", "Event", "Seasonal", "Thanks"];
+const CATN = { All: "All", New: "New item", Sale: "Sale", Event: "Event", Seasonal: "Seasonal", Thanks: "Thank you" };
+const FLD = { head: ["Headline", "text"], price: ["Price", "text"], was: ["Old price", "text"], pct: ["Discount", "text"], when: ["When", "text"], where: ["Where", "text"], quote: ["Customer quote", "text"] };
+const look = () => LOOKS.find(l => l.id === S.look) || LOOKS[0];
+function imgsFor(l, startAt) { const ok = S.imgs.filter(Boolean); if (!ok.length) return [null]; const k = Math.max(0, ok.indexOf(S.imgs[S.cur])); const order = [...ok.slice(k), ...ok.slice(0, k)]; return startAt ? [...order.slice(startAt), ...order.slice(0, startAt)] : order; }
+function render(cv, l, I) { const g = cv.getContext("2d"); g.save(); g.clearRect(0, 0, cv.width, cv.height); l.draw(g, cv.width, I); g.restore(); }
+let palette = null;
+function photoColors() {
+  const img = S.imgs[S.cur]; if (!img) return [];
+  const c = document.createElement("canvas"); c.width = c.height = 32; const g = c.getContext("2d"); cover(g, img, 0, 0, 32, 32);
+  let d; try { d = g.getImageData(0, 0, 32, 32).data; } catch (e) { return []; }
+  const buckets = {};
+  for (let k = 0; k < d.length; k += 4) { const r = d[k], gg = d[k + 1], b = d[k + 2]; const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); if (mx - mn < 35 || mx < 50) continue; const key = (r >> 5) + "," + (gg >> 5) + "," + (b >> 5); (buckets[key] = buckets[key] || { n: 0, r: 0, g: 0, b: 0 }); const o = buckets[key]; o.n++; o.r += r; o.g += gg; o.b += b; }
+  return Object.values(buckets).sort((a, b) => b.n - a.n).slice(0, 4).map(o => { const f = v => Math.round(v * .82 / o.n).toString(16).padStart(2, "0"); return "#" + f(o.r) + f(o.g) + f(o.b); });
+}
+function drawLookStep() {
+  palette = photoColors();
+  $("cats").innerHTML = CATS.map(c => `<button class="chip ${c === S.cat ? "on" : ""}" data-c="${c}">${CATN[c]}</button>`).join("");
+  drawStrip(); drawBig(); drawCustom();
+}
+function drawStrip() {
+  const list = LOOKS.filter(l => S.cat === "All" || l.cat === S.cat);
+  $("lstrip").innerHTML = list.map(l => `<div class="lk ${l.id === S.look ? "on" : ""}" data-l="${l.id}"><canvas width="240" height="240"></canvas><span>${l.name}</span></div>`).join("");
+  $("lstrip").querySelectorAll(".lk").forEach(el => { const l = LOOKS.find(x => x.id === el.dataset.l); render(el.querySelector("canvas"), l, imgsFor(l)); });
+}
+function drawBig() {
+  clearInterval(reelTimer); const l = look(); render($("bigCv"), l, imgsFor(l));
+  $("reelBadge").style.display = S.fmt === "reel" ? "block" : "none";
+  if (S.fmt === "reel" && S.imgs.filter(Boolean).length > 1 && !l.multi) { let k = 0; reelTimer = setInterval(() => { k++; render($("bigCv"), l, imgsFor(l, k % S.imgs.filter(Boolean).length)); }, 1300); }
+}
+function drawCustom() {
+  const l = look();
+  const fields = l.fields.map(f => `<div class="fld"><label for="f-${f}">${FLD[f][0]}</label><input class="inp" id="f-${f}" data-f="${f}" value="${esc(fv(f))}"></div>`).join("");
+  const sw = [...new Set(["#2FA9A9", "#FF7A59", "#6C4AB6", "#1E2A2E", ...(palette || [])])];
+  $("custom").innerHTML = `<h3>Make it yours</h3>${fields}<label class="fld" style="display:block;margin:4px 0 6px"><span style="font-size:13px;font-weight:900;color:var(--mute)">Color</span></label><div class="sw" id="sw">${sw.map(c => `<button style="background:${c}" data-col="${c}" class="${c === S.color ? "on" : ""}" aria-label="Color ${c}"></button>`).join("")}</div>${palette && palette.length ? `<div class="swl">The last ${palette.length} come from your photo.</div>` : ""}${S.fmt === "reel" ? `<div class="swl" style="margin-top:10px">Reel: your photos play one after another in this look. Music comes later.</div>` : ""}`;
+}
+$("cats").onclick = e => { const c = e.target.closest("[data-c]"); if (!c) return; S.cat = c.dataset.c; $("cats").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c)); drawStrip(); };
+$("lstrip").onclick = e => { const el = e.target.closest(".lk"); if (!el) return; S.look = el.dataset.l; $("lstrip").querySelectorAll(".lk").forEach(x => x.classList.toggle("on", x === el)); drawBig(); drawCustom(); };
+$("custom").addEventListener("input", e => { const f = e.target.dataset.f; if (!f) return; S.fields[f] = e.target.value; drawBig(); const el = $("lstrip").querySelector(".lk.on canvas"); if (el) render(el, look(), imgsFor(look())); });
+$("custom").addEventListener("click", e => { const b = e.target.closest("[data-col]"); if (!b) return; S.color = b.dataset.col; $("sw").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); drawBig(); drawStrip(); });
+$("fmtSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; segOn($("fmtSeg"), b); S.fmt = b.dataset.f; drawBig(); drawCustom(); };
+$("n3").onclick = () => go("v-cap");
+
+/* ── step 4: caption + where ── */
+function writeCaption(force) {
+  const key = S.desc + S.tone + S.variant;
+  if (!force && S.caption && S._capKey === key) return;
+  let d = S.desc.replace(/:\s*$/, "").replace(/^([^:]+):\s*(.+)$/, "$2") || "Something new"; d = d.charAt(0).toUpperCase() + d.slice(1);
+  const v = { Fun: [`${d} ✨ Made by hand with lots of love. Come say hi at booth ${BOOTH} this weekend! 🌸`, `Guess what's new? ${d}! 🎉 Find it at booth ${BOOTH} before it's gone.`],
+    Friendly: [`${d}. Made by hand at ${SHOP}. Stop by booth ${BOOTH} and say hello!`, `I just finished this: ${d.toLowerCase()}. You'll find it at booth ${BOOTH}.`],
+    Professional: [`${d}. Handcrafted by ${SHOP}. Available at booth ${BOOTH}, ${MARKET}.`, `Now available: ${d.toLowerCase()}. Visit ${SHOP} at booth ${BOOTH}.`] }[S.tone];
+  S.caption = v[S.variant % v.length] + "\n\n#handmade #shopsmall #makersmarket"; S._capKey = key;
+}
+let finalURL = "";
+function finalImage() { const cv = document.createElement("canvas"); cv.width = cv.height = 900; render(cv, look(), imgsFor(look())); finalURL = cv.toDataURL("image/jpeg", .85); return finalURL; }
+const youSaid = () => esc(S.desc.replace(/:\s*$/, ""));
+const tonesHTML = () => `<div class="tones">${["Fun", "Friendly", "Professional"].map(t => `<button class="chip ${t === S.tone ? "on" : ""}" data-tone="${t}">${t}</button>`).join("")}<button class="chip" data-tone="re">↻ Rewrite</button></div>`;
+const selNames = () => Object.keys(PL).filter(k => S.plats[k]).map(k => PL[k].name);
+const ddHTML = () => `<div class="dd" id="dd"><button class="ddbtn" id="ddBtn"><span><small>Post to</small>${selNames().join(", ") || "Choose where"}</span><span class="car">▼</span></button><div class="ddlist">${Object.entries(PL).map(([k, p]) => `<div class="opt ${S.plats[k] ? "on" : ""}" data-p="${k}"><div class="pi" style="background:${p.color}">${p.glyph}</div><b>${p.name}</b><div class="tick"></div></div>`).join("")}<button class="btn" id="ddDone" style="min-height:46px;font-size:16px;margin-top:6px">Done</button></div></div>`;
+function renderCap() {
+  const img = finalImage(), cap = esc(S.caption), reel = S.fmt === "reel";
+  let h = "";
+  if (S.capOpt === "A") h = `
+    <div class="from">✨ Caption written from what you said: <q>${youSaid()}</q></div>
+    <div class="igcard"><div class="ighead"><i><b></b></i>${HANDLE}<span style="margin-left:auto">•••</span></div><img src="${img}" alt="Your post">${reel ? `<div style="padding:6px 12px 0;font-size:12px;font-weight:900;color:#555">▶ Reel</div>` : ""}<div class="igact">♡ 💬 ✈</div><div class="igcap" id="capView"><b>${HANDLE}</b> ${cap}</div></div>
+    <div class="editcap"><textarea id="capEdit" aria-label="Edit caption">${cap}</textarea></div>${tonesHTML()}${ddHTML()}`;
+  else if (S.capOpt === "B") h = `
+    <div class="chat"><div class="thumbrow"><img src="${img}" alt="Your post"></div>
+      <div class="bub me"><small>You said</small>${youSaid()}</div>
+      <div class="bub bot"><small>✨ Here's your caption. Tap to change it.</small><textarea id="capEdit" aria-label="Edit caption">${cap}</textarea></div></div>${tonesHTML()}${ddHTML()}`;
+  else h = `
+    <div class="blk"><h3><i>1</i>Your ${reel ? "Reel" : "post"}</h3><div class="pv"><img src="${img}" alt="Your post"><div class="sub">${esc(look().name)} look${reel ? " · plays as a Reel" : ""}<br><button class="link" data-back="v-look" style="padding:6px 0">Change look</button></div></div></div>
+    <div class="blk"><h3><i>2</i>Your caption</h3><div class="youwrote">You wrote<b>${youSaid()}</b></div><div class="arrow">▼ ✨ we turned it into ▼</div><textarea id="capEdit" aria-label="Edit caption">${cap}</textarea>${tonesHTML()}</div>
+    <div class="blk"><h3><i>3</i>Where to post</h3>${ddHTML().replace('class="dd"', 'class="dd" style="margin-top:0"')}</div>`;
+  $("capArea").innerHTML = h; fitCap(); updatePostBtn();
+}
+function fitCap() { const t = $("capEdit"); if (!t) return; t.style.height = "auto"; t.style.height = t.scrollHeight + 4 + "px"; }
+function updatePostBtn() { const n = selNames().length; $("postBtn").disabled = !n; $("postBtn").textContent = n ? `Post to ${n === 1 ? selNames()[0] : n + " places"}` : "Choose where to post"; }
+$("capArea").addEventListener("input", e => { if (e.target.id !== "capEdit") return; S.caption = e.target.value; fitCap(); const v = $("capView"); if (v) v.innerHTML = `<b>${HANDLE}</b> ${esc(S.caption)}`; });
+$("capArea").addEventListener("click", e => {
+  const t = e.target.closest("[data-tone]");
+  if (t) { if (t.dataset.tone === "re") S.variant++; else S.tone = t.dataset.tone; writeCaption(true); renderCap(); return; }
+  if (e.target.closest("#ddBtn")) { $("dd").classList.toggle("open"); return; }
+  if (e.target.closest("#ddDone")) { $("dd").classList.remove("open"); return; }
+  const o = e.target.closest(".opt"); if (o) { S.plats[o.dataset.p] = !S.plats[o.dataset.p]; o.classList.toggle("on", S.plats[o.dataset.p]); $("ddBtn").querySelector("span").innerHTML = `<small>Post to</small>${selNames().join(", ") || "Choose where"}`; updatePostBtn(); }
+});
+$("capOpt").onclick = e => { const b = e.target.closest("button"); if (!b) return; segOn($("capOpt"), b); S.capOpt = b.dataset.o; renderCap(); };
+
+/* ── what gets shared ── */
+/* Every file we hand to Instagram is a plain JPEG the app drew itself.
+   (v8 also sent the original photos; on iPhone that made Instagram open empty.) */
+const PLAIN = { draw(g, W, I) { cover(g, I[0], 0, 0, W, W); } };
+function jpeg(l, I, name) { return new Promise(res => { const cv = document.createElement("canvas"); cv.width = cv.height = 1080; render(cv, l, I); cv.toBlob(b => res(b ? new File([b], name, { type: "image/jpeg" }) : null), "image/jpeg", .9); }); }
+function finishedFiles() {
+  const l = look(), ok = S.imgs.filter(Boolean), jobs = [];
+  if (S.fmt === "reel") ok.forEach((_, k) => jobs.push(jpeg(l, imgsFor(l, k), `madetopost-${k + 1}.jpg`)));
+  else { jobs.push(jpeg(l, imgsFor(l), "madetopost-1.jpg")); if (!l.multi) imgsFor(l).slice(1).forEach((im, k) => jobs.push(jpeg(PLAIN, [im], `madetopost-${k + 2}.jpg`))); }
+  return Promise.all(jobs).then(m => m.filter(Boolean));
+}
+window.__plainCheck = PLAIN;
+function copyCaption() { try { navigator.clipboard.writeText(S.caption).catch(() => {}); } catch (e) {} }
+
+/* ── guide (three options to compare) ── */
+const iosSheet = p => `<div class="scr ios"><div class="hd"><i class="ph"></i><div><b>Your post</b><br><span style="color:#888;font-weight:700">Photo</span></div></div>
+  <div class="apps"><div class="app"><b style="background:#34c759">💬</b>Messages</div><div class="app"><b style="background:#4a90e2">✉</b>Mail</div><div class="app"><b style="background:${p.color}">${p.glyph}</b>${p.name}</div><div class="app"><b style="background:#ccc;color:#555">•••</b>More</div></div>
+  <div class="acts"><div>Copy</div><div>Save Image</div></div><span class="tap" style="left:57%;top:47%" data-adv></span></div>`;
+const scr = (bar, body, t, hold) => `<div class="scr"><div class="bar">${bar}</div>${body}<span class="tap${hold ? " hold" : ""}" style="left:${t[0]}%;top:${t[1]}%" data-adv></span></div>`;
+const capB = t => `<div style="display:flex;gap:8px;padding:10px"><div class="ph" style="width:56px;height:56px;flex:none"></div><div style="color:#999;padding-top:4px">${t}</div></div><div class="sl" style="color:#999">Tag people</div>`;
+const STEPS = {
+  ig: [["In the menu, tap Instagram", "Your phone's share menu slides up. Tap the Instagram icon. Don't see it? Swipe the row of icons left.", iosSheet(PL.ig)],
+    ["Tap \"Feed\"", "Instagram asks where to post. Feed is a normal post on your page.", scr("Share to", `<div class="sl">Feed</div><div class="sl">Story</div><div class="sl">Reel</div><div class="sl">Messages</div>`, [18, 26])],
+    ["Tap \"Next\"", "It's in the top right. If you see Next again, tap it again.", scr(`<span>←</span><span style="color:#0095f6">Next</span>`, `<div class="ph" style="height:140px;margin:10px"></div>`, [87, 8])],
+    ["Paste your caption", "Press and hold where it says \"Write a caption...\", then tap Paste.", scr(`<span>←</span><span>New post</span><span></span>`, capB("Write a caption..."), [55, 30], true)],
+    ["Tap \"Share\"", "Done! Then come back to MadeToPost.", scr(`<span>←</span><span>New post</span><span></span>`, capB("Made by hand with lots of love...") + `<div style="position:absolute;left:10px;right:10px;bottom:12px;background:#0095f6;color:#fff;border-radius:8px;text-align:center;padding:9px">Share</div>`, [50, 85])]],
+  fb: [["In the menu, tap Facebook", "Your phone's share menu slides up. Tap the Facebook icon. Don't see it? Swipe the row of icons left.", iosSheet(PL.fb)],
+    ["Paste your caption", "Press and hold where it says \"Say something...\", then tap Paste.", scr(`<span>Cancel</span><span>Facebook</span><span></span>`, `<div style="padding:10px;color:#999">Say something about this...</div><div class="ph" style="height:110px;margin:0 10px"></div>`, [40, 24], true)],
+    ["Tap \"Post\"", "Top right. Done! Then come back here.", scr(`<span>Cancel</span><span>Facebook</span><span style="color:#1877F2">Post</span>`, `<div style="padding:10px">Made by hand with lots of love...</div><div class="ph" style="height:110px;margin:0 10px"></div>`, [87, 8])]],
+  tt: [["In the menu, tap TikTok", "Your phone's share menu slides up. Tap the TikTok icon. Don't see it? Swipe the row of icons left.", iosSheet(PL.tt)],
+    ["Tap \"Next\"", "Bottom right.", scr(`<span>✕</span><span></span>`, `<div class="ph" style="height:140px;margin:10px"></div><div style="position:absolute;right:10px;bottom:10px;background:#fe2c55;color:#fff;border-radius:7px;padding:6px 14px">Next</div>`, [84, 88])],
+    ["Paste your caption", "Press and hold where it says \"Add description...\", then tap Paste.", scr(`<span>←</span><span>Post</span><span></span>`, capB("Add description..."), [55, 30], true)],
+    ["Tap \"Post\"", "Done! Then come back here.", scr(`<span>←</span><span>Post</span><span></span>`, capB("Made by hand with lots of love...") + `<div style="position:absolute;left:10px;right:10px;bottom:12px;background:#fe2c55;color:#fff;border-radius:8px;text-align:center;padding:9px">Post</div>`, [50, 85])]]
+};
+const ICONS = { "In the menu": "📲", "Feed": "🖼", "Next": "➡", "Paste": "📋", "Share": "✅", "Post": "✅" };
+const iconFor = t => { for (const k in ICONS) if (t.includes(k)) return ICONS[k]; return "•"; };
+let queue = [], done = [], P = "ig", step = 0, away = false, ready = null;
+$("postBtn").onclick = () => { copyCaption(); ready = finishedFiles(); queue = Object.keys(PL).filter(k => S.plats[k]); done = []; beginPlatform(); };
+function beginPlatform() { P = queue.shift(); step = 0; gRender(); on("o-guide"); }
+function gRender() {
+  const L = STEPS[P], total = done.length + queue.length + 1, nm = PL[P].name;
+  $("gHead").textContent = "Posting to " + nm + (total > 1 ? ` (${done.length + 1} of ${total})` : "");
+  let h = "";
+  if (S.gOpt === "A") h = `<div class="wfy" style="margin-top:6px">✓ Caption copied</div><div class="gt">Here's what to do in ${nm}</div>
+    <ul class="checklist">${L.map((s, k) => `<li><i>${k + 1}</i>${esc(s[0])}<em>${iconFor(s[0])}</em></li>`).join("")}</ul>
+    <button class="btn" data-open>Open the share menu</button><button class="btn ghost" data-switch="B">Show me with pictures</button>`;
+  else if (S.gOpt === "B") { const st = L[step], last = step === L.length - 1;
+    h = `<div class="prog" style="margin-top:10px">${L.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("")}</div>
+    <div class="mock">${st[2]}</div><div class="gt">${step + 1}. ${esc(st[0])}</div><div class="gx">${esc(st[1])}</div>
+    <div class="gx" style="font-size:13px;margin-top:6px">Practice: tap the yellow circle.</div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:10px"><button class="btn ghost" data-step="-1" ${step ? "" : 'style="visibility:hidden"'}>Back</button>${last ? `<button class="btn" data-open>Ready! Open ${nm}</button>` : `<button class="btn" data-step="1">Next</button>`}</div>
+    ${last ? "" : `<div class="center"><button class="link" data-open>Skip practice, open ${nm}</button></div>`}`; }
+  else h = `<div class="wfy" style="margin-top:6px">✓ Caption copied</div><div class="mock" style="height:190px">${L[0][2].replace(" data-adv", "")}</div>
+    <div class="gt">1. Tap ${nm} in the menu</div><div class="gx">Then, inside ${nm}:</div>
+    <div class="steps3">${L.slice(1).map(s => `<span>${esc(s[0].replace(/"/g, ""))}</span>`).join("<span style='background:none;padding:6px 0'>→</span>")}</div>
+    <button class="btn" data-open>Open the share menu</button>`;
+  $("gArea").innerHTML = h;
+}
+$("gOpt").onclick = e => { const b = e.target.closest("button"); if (!b) return; segOn($("gOpt"), b); S.gOpt = b.dataset.g; step = 0; gRender(); };
+$("gArea").addEventListener("click", e => {
+  if (e.target.closest("[data-open]")) return handoff();
+  const sw = e.target.closest("[data-switch]"); if (sw) { S.gOpt = sw.dataset.switch; segOn($("gOpt"), $("gOpt").querySelector(`[data-g="${S.gOpt}"]`)); step = 0; return gRender(); }
+  const st = e.target.closest("[data-step]"); if (st) { step = Math.max(0, Math.min(STEPS[P].length - 1, step + +st.dataset.step)); return gRender(); }
+  const adv = e.target.closest("[data-adv]");
+  if (adv) { adv.classList.add("tapped"); setTimeout(() => { if (step < STEPS[P].length - 1) { step++; gRender(); } else handoff(); }, 250); }
+});
+async function handoff() {
+  off("o-guide"); copyCaption();
+  const files = await (ready || finishedFiles());
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files })); } catch (e) {}
+  if (!can) { $("away").style.background = PL[P].color; $("awayT").textContent = PL[P].name + " opens here"; on("away"); return; }
+  try { away = true; await navigator.share({ files }); setTimeout(() => { if (away) { away = false; comeBack(); } }, 600); }
+  catch (e) { away = false; $("mTitle").textContent = "Not shared yet"; $("mText").textContent = e.name === "AbortError" ? "No problem. Tap Post whenever you're ready." : "Sharing didn't work: " + e.message; on("o-msg"); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && away) { away = false; comeBack(); } });
+$("awayBack").onclick = comeBack;
+function comeBack() { off("away"); $("bTitle").textContent = `Welcome back! Did your post go up on ${PL[P].name}?`; $("stuckList").style.display = "none"; on("o-back"); }
+$("bYes").onclick = () => {
+  off("o-back"); done.push(P);
+  if (queue.length) { const n = PL[queue[0]].name; $("nTitle").textContent = `Posted to ${PL[P].name}!`; $("nText").textContent = `Next up: ${n}. Same post, same caption.`; $("nGo").textContent = "Post to " + n; $("nSkip").textContent = `Skip ${n} for now`; on("o-next"); }
+  else finishAll();
+};
+$("nGo").onclick = () => { off("o-next"); beginPlatform(); };
+$("nSkip").onclick = () => { off("o-next"); finishAll(); };
+$("bStuck").onclick = () => { $("stuckList").innerHTML = `<div style="font-weight:900;margin-bottom:2px">Where did you get stuck?</div><button class="stk" data-empty>${esc(PL[P].name)} opened, but my photo wasn't there</button>` + STEPS[P].map((s, i) => `<button class="stk" data-i="${i}">${esc(s[0])}</button>`).join(""); $("stuckList").style.display = "block"; };
+$("stuckList").onclick = e => { const b = e.target.closest(".stk"); if (!b) return;
+  if (b.hasAttribute("data-empty")) { off("o-back"); $("mTitle").textContent = "Try it this way"; $("mText").innerHTML = `<ol style="text-align:left;margin:10px 0 0 20px;line-height:1.7"><li>Tap <b>Save to Photos</b> below, then <b>Save Image</b> in the menu.</li><li>Open ${esc(PL[P].name)} and tap <b>+</b>.</li><li>Your post is the newest photo. Pick it.</li><li>Press and hold the caption box, tap <b>Paste</b>.</li></ol><button class="btn" id="saveBtn" style="margin-top:12px">Save to Photos</button>`; on("o-msg"); $("saveBtn").onclick = () => { off("o-msg"); copyCaption(); handoff(); }; return; } off("o-back"); S.gOpt = "B"; segOn($("gOpt"), $("gOpt").querySelector('[data-g="B"]')); step = +b.dataset.i; gRender(); on("o-guide"); };
+
+/* ── last screen: everything you shared ── */
+function finishAll() {
+  const skipped = Object.keys(PL).filter(k => S.plats[k] && !done.includes(k)), reel = S.fmt === "reel", l = look();
+  const frames = reel ? imgsFor(l).map((_, k) => { const cv = document.createElement("canvas"); cv.width = 360; cv.height = 640; const g = cv.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, 360, 640); const sq = document.createElement("canvas"); sq.width = sq.height = 360; render(sq, l, imgsFor(l, k)); g.drawImage(sq, 0, 140); return cv.toDataURL("image/jpeg", .8); }) : [];
+  const extras = (!reel && !l.multi) ? S.imgs.filter((m, k) => m && k !== S.cur).map(m => m.src) : [];
+  $("doneSub").textContent = done.length ? `Here's everything you shared to ${done.map(p => PL[p].name).join(" and ")}.` : "Nothing was posted yet.";
+  $("sumList").innerHTML = done.map(p => `<div class="sum"><div class="sumhd"><div class="pi" style="background:${PL[p].color}">${PL[p].glyph}</div>${PL[p].name}<span class="st">Posted ✓</span></div>
+    ${reel ? `<div class="reelbox" data-reel>${frames.map((f, k) => `<img src="${f}" class="${k ? "" : "on"}" alt="">`).join("")}<span class="rl">▶ Reel</span></div>` : `<img class="main" src="${finalURL}" alt="Your post">${extras.length ? `<div class="more">${extras.map(s => `<img src="${s}" alt="">`).join("")}</div>` : ""}`}
+    <div class="cap">${esc(S.caption)}</div></div>`).join("");
+  $("notYet").innerHTML = skipped.map(p => `<div class="notyet"><div class="pi" style="width:30px;height:30px;border-radius:9px;background:${PL[p].color};color:#fff;display:flex;align-items:center;justify-content:center">${PL[p].glyph}</div>Not on ${PL[p].name} yet<button data-post="${p}">Post now</button></div>`).join("");
+  if (done.length) S.posts.unshift({ src: reel ? frames[0] : finalURL, where: done.map(p => PL[p].name).join(" + "), reel });
+  go("v-done");
+  if (reel && frames.length > 1) { let k = 0; reelTimer = setInterval(() => { k = (k + 1) % frames.length; document.querySelectorAll("[data-reel]").forEach(box => box.querySelectorAll("img").forEach((im, i) => im.classList.toggle("on", i === k))); }, 1200); }
+}
+$("notYet").onclick = e => { const b = e.target.closest("[data-post]"); if (!b) return; queue = [b.dataset.post]; ready = finishedFiles(); copyCaption(); beginPlatform(); };
+function drawPosts() { $("grid").innerHTML = S.posts.map(p => `<div><img src="${p.src}" alt=""><em>${p.reel ? "▶ " : ""}${esc(p.where)}</em></div>`).join("") || `<p class="sub" style="grid-column:1/-1;padding:30px 0;text-align:center">Your posts will show up here.</p>`; }
+
+window.__mtp = { S, go, LOOKS, finishedFiles, startFlow };
+go("v-home");
+}
+</script>
+</body>
+</html>
