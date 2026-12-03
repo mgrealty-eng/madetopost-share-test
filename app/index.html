@@ -352,6 +352,11 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
   .bnav{height:calc(72px + env(safe-area-inset-bottom,0px));padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));}
   .g-away{padding-top:calc(30px + env(safe-area-inset-top,0px));}
 }
+.t-th{width:52px;height:52px;border-radius:10px;object-fit:cover;flex:none;background:#e4e4e0;}
+.t-ok{display:flex;align-items:center;justify-content:center;background:#E1F5EE;color:#085041;font-weight:900;font-size:20px;}
+.t-plus{display:flex;align-items:center;justify-content:center;background:#d0cce8;color:#6478B4;font-size:22px;cursor:pointer;}
+.thumbs{flex-wrap:wrap;align-items:center;}
+.t-lbl{font-size:11px;font-weight:800;color:#888;margin-top:2px;}
 .tester-note{position:fixed;left:0;right:0;top:0;z-index:900;background:#282828;color:#fff;font:800 12px "Nunito",sans-serif;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;}
 .tester-note button{background:none;border:none;color:#64C8C8;font:900 12px "Nunito",sans-serif;margin-left:6px;}
 </style>
@@ -966,7 +971,6 @@ function stuck(){
 /* ═══ tester: real share handoff ═══ */
 let tFiles = [], tAway = false, tSample = null;
 document.getElementById('multiUpload').setAttribute('accept', 'image/*');
-document.getElementById('multiUpload').addEventListener('change', e => { tFiles = [...e.target.files]; });
 (function makeSample(){
   const c = document.createElement('canvas'); c.width = c.height = 1080; const g = c.getContext('2d');
   const gr = g.createLinearGradient(0,0,1080,1080); gr.addColorStop(0,'#64C8C8'); gr.addColorStop(1,'#6478B4');
@@ -989,6 +993,38 @@ handoff = async function(){
   try { tAway = true; await navigator.share(data); setTimeout(() => { if (tAway) { tAway = false; comeBack(); } }, 600); }
   catch(e){ tAway = false; if (e.name !== 'AbortError') alertSheet('Sharing didn\'t work: ' + e.message); else alertSheet('No problem. Tap Share Now whenever you\'re ready.'); }
 };
+/* ═══ tester: photo picking that works with big iPhone photos ═══ */
+function tThumb(file){
+  const url = URL.createObjectURL(file);
+  if (file.type.startsWith('video/')) { const v = document.createElement('video'); v.src = url; v.muted = true; v.playsInline = true; v.className = 't-th'; return v; }
+  const i = new Image(); i.src = url; i.className = 't-th'; i.alt = '';
+  i.onerror = () => { const d = document.createElement('div'); d.className = 't-th t-ok'; d.textContent = '✓'; i.replaceWith(d); };
+  return i;
+}
+multiPreview = function(input){
+  const files = [...(input.files || [])]; if (!files.length) return;
+  tFiles = files.filter(f => f.type.startsWith('image/') || !f.type);
+  const big = document.getElementById('prevImg'), ph = document.getElementById('pzPh');
+  big.onerror = () => { big.style.display = 'none'; ph.style.display = ''; ph.querySelector('.ps-t').textContent = '✓ ' + files.length + ' photo' + (files.length > 1 ? 's' : '') + ' added'; };
+  big.src = URL.createObjectURL(files[0]); big.style.display = 'block'; ph.style.display = 'none';
+  const th = document.getElementById('thumbs'); th.innerHTML = '';
+  if (files.length > 1) files.forEach(f => th.appendChild(tThumb(f)));
+  const lbl = document.createElement('div'); lbl.className = 't-lbl';
+  lbl.textContent = files.length + ' photo' + (files.length > 1 ? 's' : '') + ' added · tap the photo to change';
+  th.appendChild(lbl);
+};
+(function reelPicker(){
+  const inp = document.getElementById('reelMedia'); const row = inp.nextElementSibling;
+  const plus = row.lastElementChild; plus.onclick = () => inp.click();
+  inp.addEventListener('change', () => {
+    const files = [...inp.files]; if (!files.length) return;
+    row.innerHTML = ''; row.style.flexWrap = 'wrap';
+    files.forEach(f => { const t = tThumb(f); t.style.width = t.style.height = '52px'; row.appendChild(t); });
+    const p = document.createElement('div'); p.className = 't-th t-plus'; p.textContent = '+'; p.onclick = () => inp.click(); row.appendChild(p);
+    const lbl = document.createElement('div'); lbl.className = 't-lbl'; lbl.style.width = '100%';
+    lbl.textContent = files.length + ' added'; row.appendChild(lbl);
+  });
+})();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tAway) { tAway = false; comeBack(); } });
 function alertSheet(msg){
   document.getElementById('doneTitle').textContent = 'Not shared';
