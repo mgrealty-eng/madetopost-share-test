@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>MadeToPost share test</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#F5F5F3;color:#282828;font:16px/1.5 "Nunito",system-ui,sans-serif;padding:0 0 40px}
+header{background:#64C8C8;color:#fff;padding:22px 18px 18px}
+h1{font-size:22px;font-weight:900;line-height:1.15}
+header p{font-size:14px;font-weight:700;opacity:.9;margin-top:4px}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+h2{font-size:15px;font-weight:900;margin-bottom:8px}
+.n{display:inline-flex;width:24px;height:24px;border-radius:50%;background:#64C8C8;color:#fff;font-size:13px;align-items:center;justify-content:center;margin-right:6px}
+.muted{color:#888;font-size:14px;font-weight:700}
+#preview{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#eee;display:block;margin:10px 0}
+textarea{width:100%;font:16px/1.4 "Nunito",sans-serif;font-weight:700;border:1.5px solid #ddd;border-radius:12px;padding:10px;min-height:90px}
+button,.btn{display:block;width:100%;min-height:48px;border:none;border-radius:14px;font:900 16px "Nunito",sans-serif;cursor:pointer;margin-top:10px;text-align:center;text-decoration:none;line-height:48px;padding:0 12px}
+.primary{background:#64C8C8;color:#fff}
+.second{background:#6478B4;color:#fff}
+.ghost{background:#f0f0ee;color:#555}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.status{font-size:14px;font-weight:800;margin-top:10px;padding:10px 12px;border-radius:10px;background:#f5f5f3;display:none}
+.status.ok{display:block;background:#E1F5EE;color:#085041}
+.status.bad{display:block;background:#fde8e8;color:#8a1f1f}
+.check{width:100%;border-collapse:collapse;font-size:14px;font-weight:700}
+.check td{padding:8px 4px;border-bottom:1px solid #eee;vertical-align:middle}
+.check td:first-child{width:55%}
+.check select{font:800 15px "Nunito",sans-serif;width:100%;padding:8px;border-radius:10px;border:1.5px solid #ddd;background:#fff}
+.dev{font-size:13px;color:#888;font-weight:700;margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>MadeToPost share test</h1>
+  <p>Open this on your phone. It checks how a photo and caption get into Instagram, Facebook and TikTok.</p>
+</header>
+<main>
+
+  <div class="card">
+    <h2><span class="n">1</span>Pick a photo</h2>
+    <p class="muted">Use any product photo, or keep the sample.</p>
+    <img id="preview" alt="Photo to share">
+    <label class="btn ghost" for="file">Choose a different photo</label>
+    <input id="file" type="file" accept="image/*" hidden>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">2</span>The caption</h2>
+    <textarea id="cap">Handmade with love 🌸 Come find us at booth #42 this weekend! #shopsmall #handmade</textarea>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">3</span>Try each way to share</h2>
+    <p class="muted">Way A: photo and caption sent together. In the share menu, pick Instagram, then try again with Facebook and TikTok.</p>
+    <button class="primary" id="shareBoth">Share photo + caption</button>
+    <p class="muted" style="margin-top:14px">Way B: the caption is copied first, then the photo is shared. Paste the caption once Instagram or TikTok opens.</p>
+    <button class="second" id="shareCopy">Copy caption, then share photo</button>
+    <p class="muted" style="margin-top:14px">Way C (backup): save the photo to your phone and copy the caption, then open the app yourself.</p>
+    <div class="row">
+      <button class="ghost" id="save">Save photo</button>
+      <button class="ghost" id="copy">Copy caption</button>
+    </div>
+    <div class="status" id="status"></div>
+    <p class="dev" id="support"></p>
+  </div>
+
+  <div class="card">
+    <h2><span class="n">4</span>What happened?</h2>
+    <p class="muted">Pick an answer for each one you tried, then tap Copy results and paste them to Claude.</p>
+    <table class="check" id="check"></table>
+    <button class="primary" id="copyResults">Copy results</button>
+    <div class="status" id="status2"></div>
+  </div>
+
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+const tests = [
+  ["Way A → Instagram", "a-ig"], ["Way A → Facebook", "a-fb"], ["Way A → TikTok", "a-tt"],
+  ["Way B → Instagram", "b-ig"], ["Way B → Facebook", "b-fb"], ["Way B → TikTok", "b-tt"],
+  ["Way C (save + open app)", "c"]
+];
+const answers = ["Not tried", "Photo + caption both arrived", "Photo only (I pasted caption)", "Photo only, caption lost", "App not in share menu", "Didn't work"];
+$("check").innerHTML = tests.map(([label, id]) =>
+  `<tr><td>${label}</td><td><select id="t-${id}">${answers.map(a => `<option>${a}</option>`).join("")}</select></td></tr>`).join("");
+
+let file = null;
+function makeSample() {
+  const c = document.createElement("canvas"); c.width = c.height = 1080;
+  const g = c.getContext("2d");
+  const grad = g.createLinearGradient(0, 0, 1080, 1080);
+  grad.addColorStop(0, "#64C8C8"); grad.addColorStop(1, "#6478B4");
+  g.fillStyle = grad; g.fillRect(0, 0, 1080, 1080);
+  g.fillStyle = "rgba(255,255,255,.18)";
+  for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(120 + i * 110, 200 + (i % 3) * 300, 70, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = "#fff"; g.textAlign = "center";
+  g.font = "900 96px Nunito, sans-serif"; g.fillText("Share test", 540, 520);
+  g.font = "800 48px Nunito, sans-serif"; g.fillText("MadeToPost · booth #42", 540, 610);
+  c.toBlob(b => { file = new File([b], "madetopost-test.jpg", { type: "image/jpeg" }); show(); }, "image/jpeg", 0.9);
+}
+function show() { $("preview").src = URL.createObjectURL(file); support(); }
+function support() {
+  const share = !!navigator.share;
+  let files = false;
+  try { files = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
+  $("support").textContent = `This phone: share menu ${share ? "available" : "NOT available"}, sharing photos ${files ? "available" : "NOT available"}.`;
+}
+function say(msg, ok, el = "status") { const s = $(el); s.textContent = msg; s.className = "status " + (ok ? "ok" : "bad"); }
+
+$("file").addEventListener("change", e => { if (e.target.files[0]) { file = e.target.files[0]; show(); } });
+
+async function doShare(withText) {
+  if (!file) return say("The photo isn't ready yet. Try again in a second.", false);
+  const data = { files: [file] };
+  if (withText) { data.text = $("cap").value; }
+  try {
+    if (navigator.canShare && !navigator.canShare(data)) throw new Error("This browser can't share photos.");
+    await navigator.share(data);
+    say(withText ? "Shared. Did the caption show up in the app?" : "Shared. Now paste the caption in the app.", true);
+  } catch (e) {
+    if (e.name === "AbortError") say("Share menu closed without sharing.", false);
+    else say("Didn't work: " + e.message, false);
+  }
+}
+$("shareBoth").addEventListener("click", () => doShare(true));
+$("shareCopy").addEventListener("click", () => {
+  if (navigator.clipboard) navigator.clipboard.writeText($("cap").value).catch(() => {});
+  doShare(false);
+});
+$("copy").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("cap").value); say("Caption copied. Open Instagram, TikTok or Facebook and paste it.", true); }
+  catch (e) { say("Couldn't copy. Press and hold the caption to copy it by hand.", false); }
+});
+$("save").addEventListener("click", async () => {
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file] });
+      say("In the share menu, pick \"Save Image\" to put it in your photos.", true);
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click();
+      say("Photo downloaded.", true);
+    }
+  } catch (e) { if (e.name !== "AbortError") say("Couldn't save: " + e.message, false); }
+});
+$("copyResults").addEventListener("click", async () => {
+  const ua = navigator.userAgent;
+  const lines = ["MadeToPost share test results", "Phone: " + ua, $("support").textContent,
+    ...tests.map(([label, id]) => `${label}: ${$("t-" + id).value}`)];
+  const text = lines.join("\n");
+  try { await navigator.clipboard.writeText(text); say("Results copied. Paste them to Claude.", true, "status2"); }
+  catch (e) { say("Couldn't copy. Take a screenshot of this card instead.", false, "status2"); }
+});
+
+if (document.fonts && document.fonts.load) document.fonts.load("900 96px Nunito").finally(makeSample); else makeSample();
+}
+</script>
+</body>
+</html>
