@@ -11,11 +11,10 @@
 VOICE: warm, calm, encouraging; one clear action per screen
 IDEA: a friendly craft-market helper that walks you from photo to posted
 PICTURE: the vendor's own photo, large, dressed in the chosen look
-COLOUR and TYPE: two switchable styles (Bright: white + teal; Bold: deep plum + coral), Nunito + Caveat for handwritten looks
+COLOUR and TYPE: Market Street scheme (teal #64C8C8, periwinkle #6478B4, charcoal #282828, warm gray #F5F5F3), Nunito + Caveat for handwritten looks
 LAYOUT: full-screen steps, progress on top, one big button at the bottom
 */
-:root{--bg:#FFFFFF;--soft:#F2F6F6;--ink:#1E2A2E;--mute:#6B7B80;--line:#E3EAEA;--acc:#2FA9A9;--acc-ink:#fff;--acc-soft:#E2F4F4;--card:#fff;--shadow:0 6px 24px rgba(30,42,46,.08)}
-.bold{--bg:#2B1F3A;--soft:#382A4B;--ink:#FFF7F0;--mute:#C9B8D9;--line:#4A3A60;--acc:#FF7A59;--acc-ink:#2B1F3A;--acc-soft:#4A2F45;--card:#352848;--shadow:0 8px 28px rgba(0,0,0,.35)}
+:root{--bg:#F5F5F3;--soft:#EEEEEB;--ink:#282828;--mute:#7A7A76;--line:#E4E4E0;--acc:#64C8C8;--acc-ink:#fff;--acc-soft:#EBF9F8;--acc2:#6478B4;--acc2-soft:#EEE8F6;--card:#fff;--shadow:0 6px 20px rgba(100,200,200,.25)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;min-width:0}
 html,body{height:100%}
 body{font:16px/1.5 "Nunito",system-ui,sans-serif;background:#141414;display:flex;align-items:center;justify-content:center;padding:24px}
@@ -42,17 +41,18 @@ h2{font-size:25px;font-weight:900;line-height:1.15;margin-bottom:4px}
 .stepno{font-size:13px;font-weight:900;color:var(--mute);width:44px;text-align:right}
 .seg{display:flex;background:var(--soft);border-radius:14px;padding:3px;gap:2px}
 .seg button{flex:1;border:none;background:none;color:var(--mute);font:900 13px "Nunito",sans-serif;padding:8px 6px;border-radius:11px;cursor:pointer;min-height:38px}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.seg button.on{background:var(--acc);color:#fff;box-shadow:var(--shadow)}
+#fmtSeg button[data-f="reel"].on{background:var(--acc2)}
 .optbar{display:flex;align-items:center;gap:8px;margin:10px 0 4px;font-size:12px;font-weight:900;color:var(--mute)}
 .optbar .seg{flex:1}
 /* home */
 .shop{display:flex;align-items:center;gap:12px;margin-bottom:20px}
-.av{width:48px;height:48px;border-radius:16px;background:var(--acc-soft);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:none}
+.av{width:48px;height:48px;border-radius:16px;background:var(--acc2);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;flex:none}
 .shop b{display:block;font-size:16px}.shop span{font-size:13px;color:var(--mute);font-weight:700}
 .style{margin-left:auto}
 .hero{border-radius:28px;padding:26px 22px;background:var(--acc);color:var(--acc-ink);box-shadow:var(--shadow);cursor:pointer;margin-top:18px}
 .hero p{font-weight:800;opacity:.85;margin-top:6px}
-.hero .go{margin-top:18px;display:inline-flex;background:var(--acc-ink);color:var(--acc);border-radius:16px;padding:12px 18px;font-weight:900}
+.hero .go{margin-top:18px;display:inline-flex;background:#fff;color:var(--ink);border-radius:16px;padding:12px 18px;font-weight:900}
 .sec{font-size:13px;font-weight:900;color:var(--mute);margin:22px 0 8px}
 .row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;cursor:pointer;margin-bottom:10px}
 .row .ic{width:46px;height:46px;border-radius:14px;background:var(--acc-soft);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
@@ -81,7 +81,7 @@ textarea:focus,.inp:focus{border-color:var(--acc)}
 /* look */
 .bigprev{position:relative;margin-top:10px}
 .bigprev canvas{width:100%;aspect-ratio:1;border-radius:22px;display:block;box-shadow:var(--shadow)}
-.reelbadge{position:absolute;top:10px;left:10px;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:900;padding:4px 10px;border-radius:10px;display:none}
+.reelbadge{position:absolute;top:10px;left:10px;background:var(--acc2);color:#fff;font-size:12px;font-weight:900;padding:4px 10px;border-radius:10px;display:none}
 .cats{display:flex;gap:8px;overflow-x:auto;margin:14px -20px 0;padding:0 20px}.cats::-webkit-scrollbar{display:none}
 .lstrip{display:flex;gap:10px;overflow-x:auto;margin:12px -20px 0;padding:0 20px 4px;scroll-snap-type:x mandatory}.lstrip::-webkit-scrollbar{display:none}
 .lk{flex:none;width:108px;scroll-snap-align:start;cursor:pointer;text-align:center}
@@ -118,7 +118,7 @@ textarea:focus,.inp:focus{border-color:var(--acc)}
 .igcard{background:#fff;color:#111;border-radius:18px;overflow:hidden;border:1px solid #e5e5e5;margin-top:12px}
 .ighead{display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:13px;font-weight:900}
 .ighead i{width:30px;height:30px;border-radius:50%;background:linear-gradient(45deg,#f9a825,#e1306c);display:block;padding:2px}
-.ighead i b{display:block;width:100%;height:100%;border-radius:50%;background:#E2F4F4;border:2px solid #fff}
+.ighead i b{display:block;width:100%;height:100%;border-radius:50%;background:#EBF9F8;border:2px solid #fff}
 .igcard img{width:100%;aspect-ratio:1;display:block;object-fit:cover}
 .igact{padding:8px 12px 2px;font-size:20px;letter-spacing:6px}
 .igcap{padding:2px 12px 12px;font-size:14px;font-weight:600;white-space:pre-wrap;line-height:1.4}
@@ -131,7 +131,7 @@ textarea:focus,.inp:focus{border-color:var(--acc)}
 .thumbrow{display:flex;justify-content:center}.thumbrow img{width:150px;height:150px;border-radius:18px;object-fit:cover;box-shadow:var(--shadow)}
 .bub{max-width:86%;padding:10px 14px;border-radius:20px;font-weight:700;font-size:15px}
 .bub small{display:block;font-size:11px;font-weight:900;opacity:.7;margin-bottom:2px}
-.me{align-self:flex-end;background:var(--acc);color:var(--acc-ink);border-bottom-right-radius:6px}
+.me{align-self:flex-end;background:var(--acc2);color:#fff;border-bottom-right-radius:6px}
 .bot{align-self:flex-start;background:var(--soft);color:var(--ink);border-bottom-left-radius:6px;width:86%}
 .bot textarea{background:var(--card);margin-top:6px;font-size:15px;min-height:0}
 /* option C: numbered */
@@ -156,7 +156,7 @@ textarea:focus,.inp:focus{border-color:var(--acc)}
 .mock{background:#111;border-radius:22px;padding:8px;height:230px;margin-top:10px}
 .scr{background:#fff;color:#222;border-radius:15px;height:100%;position:relative;overflow:hidden;font-size:12px;font-weight:800}
 .bar{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #eee;font-weight:900}
-.ph{background:linear-gradient(135deg,#2FA9A9,#6478B4);border-radius:6px}
+.ph{background:linear-gradient(135deg,#64C8C8,#6478B4);border-radius:6px}
 .sl{padding:10px 12px;border-bottom:1px solid #eee}
 .ios{background:#f2f2f7;height:100%;padding:10px}
 .ios .hd{display:flex;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:8px;font-size:12px}
@@ -204,8 +204,8 @@ textarea:focus,.inp:focus{border-color:var(--acc)}
 .field{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 16px;margin-top:14px}
 .field div{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-weight:800}
 .field div:last-child{border-bottom:none}.field span{color:var(--mute);font-weight:700}
-.note{position:absolute;left:0;right:0;top:0;z-index:80;background:#1E2A2E;color:#fff;font:800 12px "Nunito",sans-serif;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px}
-.note button{background:none;border:none;color:#7fe0e0;font:900 12px "Nunito",sans-serif;margin-left:6px;padding:4px}
+.note{position:absolute;left:0;right:0;top:0;z-index:80;background:#282828;color:#fff;font:800 12px "Nunito",sans-serif;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px}
+.note button{background:none;border:none;color:#64C8C8;font:900 12px "Nunito",sans-serif;margin-left:6px;padding:4px}
 </style>
 </head>
 <body>
@@ -214,8 +214,7 @@ textarea:focus,.inp:focus{border-color:var(--acc)}
 
   <section class="view on" id="v-home">
     <div class="body">
-      <div class="shop"><div class="av">W</div><div><b>Willow &amp; Thread</b><span>Booth #42</span></div>
-        <div class="seg style" id="styleSeg"><button class="on" data-s="bright">Bright</button><button data-s="bold">Bold</button></div></div>
+      <div class="shop"><div class="av">W</div><div><b>Willow &amp; Thread</b><span>Booth #42</span></div></div>
       <h1>Hi there! What are we sharing today?</h1>
       <div class="hero" id="heroBtn"><h1 style="font-size:28px">Make a post</h1><p>Photo, look, caption, done. About a minute.</p><div class="go">Start with a photo →</div></div>
       <div class="sec">More</div>
@@ -318,7 +317,7 @@ textarea:focus,.inp:focus{border-color:var(--acc)}
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const SHOP = "Willow & Thread", HANDLE = "willowandthread", BOOTH = "#42", MARKET = "Sample Makers Market";
-const S = { files: [], imgs: [], cur: 0, desc: "", look: "dropped", cat: "All", fmt: "post", color: "#2FA9A9", tone: "Fun", variant: 0, caption: "",
+const S = { files: [], imgs: [], cur: 0, desc: "", look: "dropped", cat: "All", fmt: "post", color: "#64C8C8", tone: "Fun", variant: 0, caption: "",
   plats: { ig: true, fb: true, tt: false }, capOpt: "A", gOpt: "A", posts: [], fields: {} };
 const PL = { ig: { name: "Instagram", color: "linear-gradient(45deg,#f9a825,#e1306c,#7b2ff7)", glyph: "◎" }, fb: { name: "Facebook", color: "#1877F2", glyph: "f" }, tt: { name: "TikTok", color: "#111", glyph: "♪" } };
 const on = id => $(id).classList.add("on"), off = id => $(id).classList.remove("on");
@@ -348,7 +347,6 @@ $("noteOk").onclick = () => $("note").remove();
 $("heroBtn").onclick = startFlow;
 $("again").onclick = startFlow;
 function startFlow() { S.files = []; S.imgs = []; S.cur = 0; S.desc = ""; S.fields = {}; S.caption = ""; $("desc").value = ""; document.querySelectorAll("#ideas .chip").forEach(c => c.classList.remove("on")); $("n2").disabled = true; showPhotos(); go("v-photos"); }
-$("styleSeg").onclick = e => { const b = e.target.closest("button"); if (!b) return; segOn($("styleSeg"), b); document.documentElement.classList.toggle("bold", b.dataset.s === "bold"); };
 function segOn(seg, b) { seg.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); }
 
 /* ── step 1: photos ── */
@@ -420,7 +418,7 @@ const LOOKS = [
   { id: "dropped", name: "Just dropped", cat: "New", fields: ["head"], draw(g, W, I) {
     cover(g, I[0], 0, 0, W, W); const gr = g.createLinearGradient(0, 0, 0, W * .45); gr.addColorStop(0, "rgba(0,0,0,.55)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, W, W * .45);
     T(g, "JUST", W * .06, W * .14, W * .12); T(g, "DROPPED", W * .06, W * .25, W * .12, { color: S.color });
-    g.fillStyle = "#fff"; rr(g, W * .06, W * .84, W * .88, W * .1, W * .05); g.fill(); T(g, fv("head"), W * .5, W * .905, W * .045, { color: "#1E2A2E", align: "center", max: W * .8 }); } },
+    g.fillStyle = "#fff"; rr(g, W * .06, W * .84, W * .88, W * .1, W * .05); g.fill(); T(g, fv("head"), W * .5, W * .905, W * .045, { color: "#282828", align: "center", max: W * .8 }); } },
   { id: "tag", name: "Price tag", cat: "New", fields: ["head", "price"], draw(g, W, I) {
     cover(g, I[0], 0, 0, W, W); g.save(); g.translate(W * .7, W * .74); g.rotate(-.18);
     g.fillStyle = S.color; rr(g, -W * .2, -W * .12, W * .42, W * .24, W * .04); g.fill();
@@ -458,7 +456,7 @@ const LOOKS = [
   { id: "weekend", name: "Save the date", cat: "Event", fields: ["when", "head"], draw(g, W, I) {
     cover(g, I[0], 0, 0, W, W); g.fillStyle = "#fff"; rr(g, W * .06, W * .06, W * .34, W * .3, W * .04); g.fill(); g.fillStyle = S.color; rr(g, W * .06, W * .06, W * .34, W * .09, W * .04); g.fill(); g.fillRect(W * .06, W * .11, W * .34, W * .04);
     T(g, "SAVE THE DATE", W * .23, W * .118, W * .03, { align: "center" }); const parts = fv("when").split(" ");
-    T(g, parts[0] || "", W * .23, W * .23, W * .06, { align: "center", color: "#1E2A2E", max: W * .3 }); T(g, parts.slice(1).join(" "), W * .23, W * .31, W * .045, { align: "center", color: "#1E2A2E", w: 800, max: W * .3 });
+    T(g, parts[0] || "", W * .23, W * .23, W * .06, { align: "center", color: "#282828", max: W * .3 }); T(g, parts.slice(1).join(" "), W * .23, W * .31, W * .045, { align: "center", color: "#282828", w: 800, max: W * .3 });
     T(g, fv("head"), W * .06, W * .93, W * .065, { shadow: true, max: W * .88 }); } },
   { id: "spring", name: "Spring florals", cat: "Seasonal", fields: ["head"], draw(g, W, I) {
     g.fillStyle = "#FDF3F4"; g.fillRect(0, 0, W, W); cover(g, I[0], W * .12, W * .1, W * .76, W * .66);
@@ -478,13 +476,13 @@ const LOOKS = [
   { id: "sold", name: "Sold out", cat: "Thanks", fields: [], draw(g, W, I) {
     cover(g, I[0], 0, 0, W, W); g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(0, 0, W, W); g.save(); g.translate(W / 2, W / 2); g.rotate(-.5);
     g.fillStyle = S.color; g.fillRect(-W, -W * .08, W * 2, W * .16); T(g, "SOLD OUT", 0, W * .04, W * .11, { align: "center" }); g.restore();
-    T(g, "More coming soon. Thank you!", W / 2, W * .93, W * .05, { align: "center", color: "#1E2A2E" }); } },
+    T(g, "More coming soon. Thank you!", W / 2, W * .93, W * .05, { align: "center", color: "#282828" }); } },
   { id: "review", name: "Customer love", cat: "Thanks", fields: ["quote"], draw(g, W, I) {
     cover(g, I[0], 0, 0, W, W); g.fillStyle = "#fff"; rr(g, W * .06, W * .6, W * .88, W * .34, W * .04); g.fill();
     T(g, "★★★★★", W * .11, W * .69, W * .06, { color: "#F4B400" }); const q = "“" + fv("quote") + "”", words = q.split(" "); let line = "", y = W * .77; g.font = F(800, W * .045);
-    for (const w of words) { if (g.measureText(line + w).width > W * .76) { T(g, line, W * .11, y, W * .045, { color: "#1E2A2E", w: 800 }); line = ""; y += W * .058; if (y > W * .9) break; } line += w + " "; }
-    if (y <= W * .9) T(g, line, W * .11, y, W * .045, { color: "#1E2A2E", w: 800 }); } },
-  { id: "clean", name: "Just the photo", cat: "New", fields: [], draw(g, W, I) { cover(g, I[0], 0, 0, W, W); g.fillStyle = "rgba(255,255,255,.9)"; rr(g, W * .05, W * .05, W * .22, W * .075, W * .037); g.fill(); T(g, "Booth " + BOOTH, W * .16, W * .102, W * .038, { color: "#1E2A2E", align: "center" }); } }
+    for (const w of words) { if (g.measureText(line + w).width > W * .76) { T(g, line, W * .11, y, W * .045, { color: "#282828", w: 800 }); line = ""; y += W * .058; if (y > W * .9) break; } line += w + " "; }
+    if (y <= W * .9) T(g, line, W * .11, y, W * .045, { color: "#282828", w: 800 }); } },
+  { id: "clean", name: "Just the photo", cat: "New", fields: [], draw(g, W, I) { cover(g, I[0], 0, 0, W, W); g.fillStyle = "rgba(255,255,255,.9)"; rr(g, W * .05, W * .05, W * .22, W * .075, W * .037); g.fill(); T(g, "Booth " + BOOTH, W * .16, W * .102, W * .038, { color: "#282828", align: "center" }); } }
 ];
 const CATS = ["All", "New", "Sale", "Event", "Seasonal", "Thanks"];
 const CATN = { All: "All", New: "New item", Sale: "Sale", Event: "Event", Seasonal: "Seasonal", Thanks: "Thank you" };
@@ -519,8 +517,8 @@ function drawBig() {
 function drawCustom() {
   const l = look();
   const fields = l.fields.map(f => `<div class="fld"><label for="f-${f}">${FLD[f][0]}</label><input class="inp" id="f-${f}" data-f="${f}" value="${esc(fv(f))}"></div>`).join("");
-  const sw = [...new Set(["#2FA9A9", "#FF7A59", "#6C4AB6", "#1E2A2E", ...(palette || [])])];
-  $("custom").innerHTML = `<h3>Make it yours</h3>${fields}<label class="fld" style="display:block;margin:4px 0 6px"><span style="font-size:13px;font-weight:900;color:var(--mute)">Color</span></label><div class="sw" id="sw">${sw.map(c => `<button style="background:${c}" data-col="${c}" class="${c === S.color ? "on" : ""}" aria-label="Color ${c}"></button>`).join("")}</div>${palette && palette.length ? `<div class="swl">The last ${palette.length} come from your photo.</div>` : ""}${S.fmt === "reel" ? `<div class="swl" style="margin-top:10px">Reel: your photos play one after another in this look. Music comes later.</div>` : ""}`;
+  const sw = [...new Set(["#64C8C8", "#6478B4", "#282828", "#E24B4A", ...(palette || [])])];
+  $("custom").innerHTML = `<h3>Make it yours</h3>${fields}<label class="fld" style="display:block;margin:4px 0 6px"><span style="font-size:13px;font-weight:900;color:var(--mute)">Color</span></label><div class="sw" id="sw">${sw.map(c => `<button style="background:${c}" data-col="${c}" class="${c === S.color ? "on" : ""}" aria-label="Color ${c}"></button>`).join("")}</div>${palette && palette.length ? `<div class="swl">First 4 are Market Street colors. The last ${palette.length} come from your photo.</div>` : ""}${S.fmt === "reel" ? `<div class="swl" style="margin-top:10px">Reel: your photos play one after another in this look. Music comes later.</div>` : ""}`;
 }
 $("cats").onclick = e => { const c = e.target.closest("[data-c]"); if (!c) return; S.cat = c.dataset.c; $("cats").querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === c)); drawStrip(); };
 $("lstrip").onclick = e => { const el = e.target.closest(".lk"); if (!el) return; S.look = el.dataset.l; $("lstrip").querySelectorAll(".lk").forEach(x => x.classList.toggle("on", x === el)); drawBig(); drawCustom(); };
