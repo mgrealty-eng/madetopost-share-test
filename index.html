@@ -32,13 +32,39 @@ button,.btn{display:block;width:100%;min-height:48px;border:none;border-radius:1
 .check td:first-child{width:55%}
 .check select{font:800 15px "Nunito",sans-serif;width:100%;padding:8px;border-radius:10px;border:1.5px solid #ddd;background:#fff}
 .thumbs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}.thumbs img{width:56px;height:56px;border-radius:10px;object-fit:cover}
+.plats{display:flex;gap:8px;margin:8px 0 2px}
+.plat{margin:0;flex:1;min-height:44px;line-height:44px;border-radius:22px;background:#f0f0ee;color:#666;font-size:14px}
+.plat.on{background:#282828;color:#fff}
+.big{min-height:58px;line-height:58px;font-size:18px}
+details summary{font-weight:900;font-size:15px;cursor:pointer;color:#555}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.ov.open{display:flex}
+.sheet{background:#fff;width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:16px 18px 26px;max-height:96vh;overflow:auto}
+.gtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;color:#64C8C8}
+.x{width:44px;min-height:44px;line-height:44px;margin:0;background:#f0f0ee;color:#555;border-radius:50%;padding:0}
+.dots{display:flex;gap:5px;margin:6px 0 12px}.dots i{flex:1;height:5px;border-radius:3px;background:#eee}.dots i.on{background:#64C8C8}
+.sheet h3{font-size:22px;font-weight:900;line-height:1.2;margin:14px 0 6px}
+.sheet p{font-size:17px;font-weight:700;color:#444}
+.gnav{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.mock{background:#1b1b1b;border-radius:22px;padding:10px;height:260px;position:relative;overflow:hidden}
+.scr{background:#fff;border-radius:14px;height:100%;position:relative;overflow:hidden;font-size:12px;font-weight:800;color:#282828}
+.bar{height:36px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border-bottom:1px solid #eee;font-weight:900}
+.ph{background:linear-gradient(135deg,#64C8C8,#6478B4);border-radius:8px}
+.tap{position:absolute;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:4px solid #E2B13C;box-shadow:0 0 0 6px rgba(226,177,60,.3);animation:pulse 1.2s infinite;pointer-events:none}
+.tap::after{content:"Tap";position:absolute;top:56px;left:50%;transform:translateX(-50%);background:#E2B13C;color:#282828;font-size:11px;font-weight:900;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.tap.hold::after{content:"Press and hold"}
+@keyframes pulse{50%{transform:scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.tap{animation:none}}
+.apps{display:flex;gap:10px;padding:14px 12px}.app{width:46px;text-align:center;font-size:9px}.app b{display:block;width:46px;height:46px;border-radius:12px;margin-bottom:4px}
+.sl{padding:12px 14px;border-bottom:1px solid #eee;font-size:13px}
+.stk-btn{display:block;width:100%;text-align:left;background:#f5f5f3;border-radius:12px;margin-top:8px;padding:0 14px;min-height:48px;font:800 15px "Nunito",sans-serif;color:#282828;border:none;cursor:pointer}
 .dev{font-size:13px;color:#888;font-weight:700;margin-top:6px}
 </style>
 </head>
 <body>
 <header>
   <h1>MadeToPost share test</h1>
-  <p>Open this on your phone. It checks how a photo and caption get into Instagram, Facebook and TikTok.</p>
+  <p>Open this on your phone. Pretend you've never used Instagram, and see if the help is enough.</p>
 </header>
 <main>
 
@@ -58,8 +84,18 @@ button,.btn{display:block;width:100%;min-height:48px;border:none;border-radius:1
   </div>
 
   <div class="card">
-    <h2><span class="n">3</span>Try each way to share</h2>
-    <p class="muted">Way A: photo and caption sent together. In the share menu, pick Instagram, then try again with Facebook and TikTok.</p>
+    <h2><span class="n">3</span>Post it, with step-by-step help</h2>
+    <p class="muted">Pick where to post. We'll show you exactly where to tap, as if you'd never used the app.</p>
+    <div class="plats" id="plats">
+      <button class="plat on" data-p="ig">Instagram</button><button class="plat" data-p="fb">Facebook</button><button class="plat" data-p="tt">TikTok</button>
+    </div>
+    <button class="primary big" id="guided">Post to Instagram</button>
+    <div class="status" id="gstatus"></div>
+  </div>
+
+  <div class="card">
+  <details><summary>Other ways (for testing only)</summary>
+    <p class="muted" style="margin-top:10px">Way A: photo and caption sent together. In the share menu, pick Instagram, then try again with Facebook and TikTok.</p>
     <button class="primary" id="shareBoth">Share photo + caption</button>
     <p class="muted" style="margin-top:14px">Way B: the caption is copied first, then the photo is shared. Paste the caption once Instagram or TikTok opens.</p>
     <button class="second" id="shareCopy">Copy caption, then share photo</button>
@@ -69,6 +105,7 @@ button,.btn{display:block;width:100%;min-height:48px;border:none;border-radius:1
       <button class="ghost" id="copy">Copy caption</button>
     </div>
     <div class="status" id="status"></div>
+  </details>
     <p class="dev" id="support"></p>
   </div>
 
@@ -81,16 +118,38 @@ button,.btn{display:block;width:100%;min-height:48px;border:none;border-radius:1
   </div>
 
 </main>
+
+<div class="ov" id="guide" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="sheet">
+    <div class="gtop"><span id="gCount">Step 1 of 5</span><button class="x" id="gClose" aria-label="Close">✕</button></div>
+    <div class="dots" id="gDots"></div>
+    <div class="mock" id="gMock"></div>
+    <h3 id="gTitle"></h3>
+    <p id="gText"></p>
+    <div class="gnav"><button class="ghost" id="gBack">Back</button><button class="primary" id="gNext">Next</button></div>
+  </div>
+</div>
+
+<div class="ov" id="back" role="dialog" aria-modal="true" aria-labelledby="bTitle">
+  <div class="sheet" style="text-align:center">
+    <div style="font-size:44px">👋</div>
+    <h3 id="bTitle">Welcome back! Did your post go up?</h3>
+    <button class="primary" id="bYes">Yes, it's posted 🎉</button>
+    <button class="ghost" id="bStuck">No, I got stuck</button>
+    <div id="stuckList" style="display:none;text-align:left;margin-top:12px"></div>
+  </div>
+</div>
 <script>
 {
 const $ = id => document.getElementById(id);
 const tests = [
   ["Open my photos → gallery opened", "g-open"], ["Picked several photos at once", "g-multi"],
+  ["Guided → Instagram", "h-ig"], ["Guided → Facebook", "h-fb"], ["Guided → TikTok", "h-tt"],
   ["Way A → Instagram", "a-ig"], ["Way A → Facebook", "a-fb"], ["Way A → TikTok", "a-tt"],
   ["Way B → Instagram", "b-ig"], ["Way B → Facebook", "b-fb"], ["Way B → TikTok", "b-tt"],
   ["Way C (save + open app)", "c"]
 ];
-const answers = ["Not tried", "Yes, easy", "Yes, but clunky", "No", "Photo + caption both arrived", "Photo only (I pasted caption)", "Photo only, caption lost", "App not in share menu", "Didn't work"];
+const answers = ["Not tried", "Posted, guide was easy", "Posted, but guide was confusing", "Got stuck", "Yes, easy", "Yes, but clunky", "No", "Photo + caption both arrived", "Photo only (I pasted caption)", "Photo only, caption lost", "App not in share menu", "Didn't work"];
 $("check").innerHTML = tests.map(([label, id]) =>
   `<tr><td>${label}</td><td><select id="t-${id}">${answers.map(a => `<option>${a}</option>`).join("")}</select></td></tr>`).join("");
 
@@ -158,10 +217,98 @@ $("save").addEventListener("click", async () => {
     }
   } catch (e) { if (e.name !== "AbortError") say("Couldn't save: " + e.message, false); }
 });
+
+const IG = {name:"Instagram", color:"linear-gradient(45deg,#f9a825,#e1306c,#7b2ff7)"};
+const FB = {name:"Facebook", color:"#1877F2"};
+const TT = {name:"TikTok", color:"#111"};
+const P = {ig:IG, fb:FB, tt:TT};
+const shareSheet = p => `<div class="scr"><div class="ph" style="height:96px;margin:12px 12px 0"></div><div class="apps">
+  <div class="app"><b style="background:#34c759"></b>Messages</div><div class="app"><b style="background:#4a90e2"></b>Mail</div>
+  <div class="app"><b style="background:${p.color}"></b>${p.name}</div><div class="app"><b style="background:#ddd"></b>More</div></div>
+  <div class="sl">Copy</div><div class="sl">Save Image</div><span class="tap" style="left:49%;top:60%"></span></div>`;
+const screen = (title, body, tap, hold) => `<div class="scr"><div class="bar">${title}</div>${body}<span class="tap${hold ? " hold" : ""}" style="left:${tap[0]}%;top:${tap[1]}%"></span></div>`;
+const capBox = (label) => `<div style="display:flex;gap:10px;padding:12px"><div class="ph" style="width:64px;height:64px;flex:none"></div><div style="color:#999;font-weight:700;padding-top:6px">${label}</div></div><div class="sl" style="color:#999">Tag people</div><div class="sl" style="color:#999">Add location</div>`;
+const steps = {
+ ig: [
+  ["Your caption is copied ✓", "We saved your words. In a moment you'll paste them into Instagram. Nothing to do yet.", `<div class="scr" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px"><div style="font-size:46px">📋</div><div style="font-size:15px">Caption copied</div></div>`],
+  ["Tap the Instagram icon", "A menu will slide up from the bottom. Tap the colorful Instagram icon. Don't see it? Swipe the row of icons to the left.", shareSheet(IG)],
+  ["Tap \"Feed\"", "Instagram asks where to post. Tap Feed, which makes a normal post on your page.", screen("Share to", `<div class="sl">Feed</div><div class="sl">Story</div><div class="sl">Reel</div><div class="sl">Messages</div>`, [22, 26])],
+  ["Tap \"Next\" (top right)", "You'll see your photo. Tap the word Next in the top right corner. If you see Next again, tap it again.", screen(`<span>←</span><span style="color:#0095f6">Next</span>`, `<div class="ph" style="height:150px;margin:12px"></div>`, [88, 8])],
+  ["Paste your caption", "Press and hold on \"Write a caption...\" until a small bubble appears, then tap Paste. Your words appear.", screen(`<span>←</span><span>New post</span><span></span>`, capBox("Write a caption..."), [52, 30], true)],
+  ["Tap \"Share\"", "Tap the blue Share button at the bottom. That's it! Then come back to MadeToPost.", screen(`<span>←</span><span>New post</span><span></span>`, capBox("Handmade with love 🌸 Come find us...") + `<div style="position:absolute;left:12px;right:12px;bottom:12px;background:#0095f6;color:#fff;border-radius:10px;text-align:center;padding:10px">Share</div>`, [50, 88])]
+ ],
+ fb: [
+  ["Your caption is copied ✓", "We saved your words. In a moment you'll paste them into Facebook. Nothing to do yet.", `<div class="scr" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px"><div style="font-size:46px">📋</div><div style="font-size:15px">Caption copied</div></div>`],
+  ["Tap the Facebook icon", "A menu will slide up from the bottom. Tap the blue Facebook icon. Don't see it? Swipe the row of icons to the left.", shareSheet(FB)],
+  ["Paste your caption", "Press and hold on \"Say something about this...\" until a bubble appears, then tap Paste.", screen(`<span>Cancel</span><span>Facebook</span><span></span>`, `<div style="padding:12px;color:#999">Say something about this...</div><div class="ph" style="height:110px;margin:0 12px"></div>`, [40, 22], true)],
+  ["Tap \"Post\"", "Tap Post in the top right. Done! Then come back to MadeToPost.", screen(`<span>Cancel</span><span>Facebook</span><span style="color:#1877F2">Post</span>`, `<div style="padding:12px">Handmade with love 🌸 Come find us...</div><div class="ph" style="height:110px;margin:0 12px"></div>`, [88, 8])]
+ ],
+ tt: [
+  ["Your caption is copied ✓", "We saved your words. In a moment you'll paste them into TikTok. Nothing to do yet.", `<div class="scr" style="display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px"><div style="font-size:46px">📋</div><div style="font-size:15px">Caption copied</div></div>`],
+  ["Tap the TikTok icon", "A menu will slide up from the bottom. Tap the black TikTok icon. Don't see it? Swipe the row of icons to the left.", shareSheet(TT)],
+  ["Tap \"Next\"", "TikTok shows your photo with some buttons. Tap the Next button at the bottom right.", screen(`<span>✕</span><span></span>`, `<div class="ph" style="height:170px;margin:12px"></div><div style="position:absolute;right:12px;bottom:10px;background:#fe2c55;color:#fff;border-radius:8px;padding:6px 14px">Next</div>`, [84, 90])],
+  ["Paste your caption", "Press and hold on \"Add description...\" until a bubble appears, then tap Paste.", screen(`<span>←</span><span>Post</span><span></span>`, capBox("Add description..."), [52, 30], true)],
+  ["Tap \"Post\"", "Tap the red Post button at the bottom. Done! Then come back to MadeToPost.", screen(`<span>←</span><span>Post</span><span></span>`, capBox("Handmade with love 🌸 Come find us...") + `<div style="position:absolute;left:12px;right:12px;bottom:12px;background:#fe2c55;color:#fff;border-radius:10px;text-align:center;padding:10px">Post</div>`, [50, 88])]
+ ]
+};
+let plat = "ig", step = 0, away = false;
+const ov = id => $(id).classList.add("open"), cl = id => $(id).classList.remove("open");
+$("plats").addEventListener("click", e => {
+  const b = e.target.closest(".plat"); if (!b) return;
+  document.querySelectorAll(".plat").forEach(x => x.classList.toggle("on", x === b));
+  plat = b.dataset.p; $("guided").textContent = "Post to " + P[plat].name;
+});
+function render() {
+  const list = steps[plat], st = list[step], last = step === list.length - 1;
+  $("gCount").textContent = `Step ${step + 1} of ${list.length}`;
+  $("gDots").innerHTML = list.map((_, i) => `<i class="${i <= step ? "on" : ""}"></i>`).join("");
+  $("gMock").innerHTML = st[2]; $("gTitle").textContent = st[0]; $("gText").textContent = st[1];
+  $("gBack").style.visibility = step ? "visible" : "hidden";
+  $("gNext").textContent = last ? `Got it, open ${P[plat].name}` : "Next";
+}
+$("guided").addEventListener("click", () => {
+  if (navigator.clipboard) navigator.clipboard.writeText($("cap").value).catch(() => {});
+  step = 0; render(); ov("guide");
+});
+$("gBack").addEventListener("click", () => { if (step) { step--; render(); } });
+$("gClose").addEventListener("click", () => cl("guide"));
+$("gNext").addEventListener("click", async () => {
+  if (step < steps[plat].length - 1) { step++; render(); return; }
+  // last step: this tap opens the share menu
+  if (navigator.clipboard) navigator.clipboard.writeText($("cap").value).catch(() => {});
+  const data = { files: shareFiles() };
+  try {
+    if (!navigator.canShare || !navigator.canShare(data)) throw new Error("This browser can't share photos.");
+    away = true;
+    await navigator.share(data);
+    cl("guide"); setTimeout(askBack, 400);
+  } catch (e) {
+    away = false;
+    if (e.name === "AbortError") say("No problem. Tap the button whenever you're ready to try again.", false, "gstatus");
+    else say("Didn't work: " + e.message, false, "gstatus");
+    cl("guide");
+  }
+});
+function askBack() { $("stuckList").style.display = "none"; ov("back"); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && away) { away = false; askBack(); } });
+const rec = v => { const el = $("t-h-" + plat); if (el) el.value = v; };
+$("bYes").addEventListener("click", () => { cl("back"); away = false; rec("Posted, guide was easy"); say("🎉 Posted! Nice work.", true, "gstatus"); });
+$("bStuck").addEventListener("click", () => {
+  const list = steps[plat];
+  $("stuckList").innerHTML = `<p style="font-size:15px;font-weight:900;margin-bottom:4px">Where did you get stuck?</p>` +
+    list.slice(1).map((st, i) => `<button class="stk-btn" data-i="${i + 1}">${st[0]}</button>`).join("");
+  $("stuckList").style.display = "block";
+});
+$("stuckList").addEventListener("click", e => {
+  const b = e.target.closest(".stk-btn"); if (!b) return;
+  step = +b.dataset.i; rec("Got stuck"); away = false;
+  const el = $("t-h-" + plat); if (el && !el.dataset.note) el.dataset.note = steps[plat][step][0];
+  cl("back"); render(); ov("guide");
+});
 $("copyResults").addEventListener("click", async () => {
   const ua = navigator.userAgent;
   const lines = ["MadeToPost share test results", "Phone: " + ua, $("support").textContent,
-    ...tests.map(([label, id]) => `${label}: ${$("t-" + id).value}`)];
+    ...tests.map(([label, id]) => { const el = $("t-" + id); return `${label}: ${el.value}${el.dataset.note ? " (stuck at: " + el.dataset.note + ")" : ""}`; })];
   const text = lines.join("\n");
   try { await navigator.clipboard.writeText(text); say("Results copied. Paste them to Claude.", true, "status2"); }
   catch (e) { say("Couldn't copy. Take a screenshot of this card instead.", false, "status2"); }
