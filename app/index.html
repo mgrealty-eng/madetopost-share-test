@@ -342,6 +342,35 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .g-away .g-next{background:#fff;color:#282828;padding:0 18px;}
 .g-stk{display:block;width:100%;text-align:left;background:#f5f5f3;border:none;border-radius:12px;margin-top:6px;padding:0 12px;min-height:44px;font-family:"Nunito",sans-serif;font-size:13px;font-weight:800;color:#282828;cursor:pointer;}
 
+/* ═══ v10: New post screen laid out like Instagram's ═══ */
+.ig-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:white;border-bottom:1px solid #e4e4e0;position:sticky;top:0;z-index:5;}
+.ig-bar .x{background:none;border:none;font-size:20px;color:#282828;cursor:pointer;width:44px;height:36px;text-align:left;font-family:"Nunito",sans-serif;}
+.ig-bar b{font-size:16px;font-weight:900;color:#282828;}
+.ig-bar .nx{background:none;border:none;color:#64C8C8;font:900 16px "Nunito",sans-serif;cursor:pointer;width:44px;height:36px;text-align:right;}
+.ig-bar .nx[disabled]{color:#cfcfca;cursor:default;}
+.ig-tip{display:flex;gap:8px;align-items:center;background:#EBF9F8;color:#085041;font-size:11px;font-weight:800;padding:8px 14px;}
+.ig-prev{width:100%;aspect-ratio:1;background:white;position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;}
+.ig-prev img{width:100%;height:100%;object-fit:cover;display:none;}
+.ig-prev .empty{display:flex;flex-direction:column;align-items:center;gap:6px;color:#282828;font-weight:900;font-size:15px;text-align:center;}
+.ig-prev .empty span{font-size:11px;color:#888;font-weight:700;}
+.ig-prev .empty i{width:62px;height:62px;border-radius:18px;background:#64C8C8;display:flex;align-items:center;justify-content:center;}
+.ig-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:white;}
+.ig-row b{font-size:14px;font-weight:900;color:#282828;}
+.ig-multi{display:flex;align-items:center;gap:6px;border:none;border-radius:16px;background:#F5F5F3;color:#282828;font:800 12px "Nunito",sans-serif;padding:7px 12px;cursor:pointer;}
+.ig-multi.on{background:#64C8C8;color:white;}
+.ig-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:white;padding-bottom:60px;}
+.ig-grid div{aspect-ratio:1;position:relative;cursor:pointer;background:#e4e4e0;overflow:hidden;}
+.ig-grid img{width:100%;height:100%;object-fit:cover;display:block;}
+.ig-grid .cur::after{content:"";position:absolute;inset:0;background:rgba(255,255,255,.45);}
+.ig-grid .num{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;border:1.5px solid white;background:rgba(0,0,0,.2);color:white;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;z-index:2;}
+.ig-grid .num.on{background:#64C8C8;}
+.ig-grid .open{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#EBF9F8;color:#085041;font-size:10px;font-weight:900;text-align:center;}
+.ig-grid .ok{display:flex;align-items:center;justify-content:center;color:#085041;background:#E1F5EE;font-weight:900;font-size:20px;}
+.ig-modes{position:sticky;bottom:10px;margin:-52px auto 10px;width:max-content;display:flex;gap:4px;background:rgba(40,40,40,.85);border-radius:20px;padding:4px;z-index:6;}
+.ig-modes button{border:none;background:none;color:rgba(255,255,255,.7);font:900 12px "Nunito",sans-serif;letter-spacing:.6px;padding:7px 16px;border-radius:16px;cursor:pointer;}
+.ig-modes button.on{background:white;color:#282828;}
+#s-new{background:white;}
+
 /* ═══ tester: real phone = full screen ═══ */
 @media (max-width:520px){
   html,body{height:100%;}
@@ -383,12 +412,12 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
         <div class="home-hi">Hi Marina! What are we making today?</div>
         <div class="home-sub">Your creative toolkit is ready.</div>
         <div class="action-row">
-          <div class="ab ab-post" onclick="switchTo('s-create')">
+          <div class="ab ab-post" onclick="newStart('post')">
             <div class="ab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#64C8C8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
             <div class="ab-title">Create a Post</div>
             <div class="ab-sub">Pick a template, add your photo</div>
           </div>
-          <div class="ab ab-reel" onclick="switchTo('s-reel')">
+          <div class="ab ab-reel" onclick="newStart('reel')">
             <div class="ab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></div>
             <div class="ab-title">Create a Reel</div>
             <div class="ab-sub">Describe it, we build it</div>
@@ -402,6 +431,18 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
           <div class="uopt-arr">›</div>
         </div>
       </div>
+    </div>
+
+
+    <!-- ═══ v10: NEW POST (like Instagram's + screen) ═══ -->
+    <div id="s-new" class="screen">
+      <div class="ig-bar"><button class="x" onclick="switchTo('s-home')" aria-label="Close">✕</button><b id="newTitle">New post</b><button class="nx" id="newNext" disabled onclick="newNext()">Next</button></div>
+      <div class="ig-tip"><span>📱</span><span>Same as Instagram: pick your photos, then tap <b>Next</b> at the top.</span></div>
+      <div class="ig-prev" id="newPrev" onclick="newOpen()"><img id="newImg" alt="Your photo"><div class="empty" id="newEmpty"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></i>Tap to open your photos<span>Your gallery opens, just like in Instagram</span></div></div>
+      <div class="ig-row"><b>Recents ⌄</b><button class="ig-multi" id="newMulti" onclick="newToggleMulti()">❐ Select multiple</button></div>
+      <div class="ig-grid" id="newGrid"></div>
+      <input type="file" id="newPick" accept="image/*" multiple style="display:none">
+      <div class="ig-modes"><button class="on" data-m="post" onclick="newMode('post')">POST</button><button data-m="reel" onclick="newMode('reel')">REEL</button></div>
     </div>
 
     <!-- ═══ CREATE STEP 1 — DESCRIBE ═══ -->
@@ -716,7 +757,7 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
       <span>Templates</span>
     </button>
-    <button class="nb nb-create" id="nb-create" onclick="switchTo('s-create')">
+    <button class="nb nb-create" id="nb-create" onclick="newStart('post')">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
       <span>Create</span>
     </button>
@@ -820,7 +861,7 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 <p class="hint">Tap nav tabs · Upload buttons are live · Try the Profile modals</p>
 
 <script>
-const screenMap={'s-home':'nb-home','s-create':'nb-create','s-create2':'nb-create','s-reel':'nb-create','s-templates':'nb-templates','s-posts':'nb-posts','s-profile':'nb-profile'};
+const screenMap={'s-new':'nb-create','s-home':'nb-home','s-create':'nb-create','s-create2':'nb-create','s-reel':'nb-create','s-templates':'nb-templates','s-posts':'nb-posts','s-profile':'nb-profile'};
 function switchTo(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
@@ -967,6 +1008,63 @@ function stuck(){
     `<button class="g-stk" onclick="closeModal('backModal');gStep=0;openGuide()">Start over</button>`;
   document.getElementById('stuckList').style.display='block';
 }
+
+/* ═══ v10: New post screen ═══ */
+let nFiles = [], nUrls = [], nCur = 0, nMulti = false, nSel = [], nModeV = 'post';
+function newStart(m){ newMode(m); switchTo('s-new'); }
+function newMode(m){
+  nModeV = m;
+  document.querySelectorAll('.ig-modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+  document.getElementById('newTitle').textContent = m === 'reel' ? 'New reel' : 'New post';
+  if (m === 'reel' && nFiles.length > 1 && !nMulti) newToggleMulti();
+}
+function newOpen(){ document.getElementById('newPick').click(); }
+document.getElementById('newPick').addEventListener('change', e => {
+  const add = [...e.target.files]; if (!add.length) return;
+  add.forEach(f => { nFiles.push(f); nUrls.push(URL.createObjectURL(f)); });
+  nCur = nFiles.length - add.length;
+  if (add.length > 1) { nMulti = true; nSel = nFiles.map((_, k) => k); document.getElementById('newMulti').classList.add('on'); }
+  else if (nMulti) nSel.push(nCur); else nSel = [nCur];
+  e.target.value = ''; newDraw();
+});
+function newToggleMulti(){
+  nMulti = !nMulti; document.getElementById('newMulti').classList.toggle('on', nMulti);
+  nSel = nFiles.length ? [nCur] : []; newDraw();
+}
+function newTap(k){
+  if (nMulti) {
+    const i = nSel.indexOf(k);
+    if (i >= 0 && k === nCur && nSel.length > 1) nSel.splice(i, 1);
+    else if (i < 0) nSel.push(k);
+  } else nSel = [k];
+  nCur = nSel.includes(k) ? k : nSel[nSel.length - 1]; newDraw();
+}
+function newDraw(){
+  const img = document.getElementById('newImg'), empty = document.getElementById('newEmpty');
+  if (nFiles.length) {
+    img.style.display = 'block'; empty.style.display = 'none';
+    img.onerror = () => { img.style.display = 'none'; empty.style.display = 'flex'; empty.innerHTML = '<i style="background:#E1F5EE;color:#085041;font-size:28px;font-weight:900">✓</i>Photo added<span>It can\'t be previewed here, but it will be posted</span>'; };
+    img.src = nUrls[nCur];
+  }
+  const g = document.getElementById('newGrid');
+  g.innerHTML = '<div class="open" onclick="newOpen()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#085041" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Gallery</div>' +
+    nUrls.map((u, k) => {
+      const n = nSel.indexOf(k);
+      return `<div class="${k === nCur ? 'cur' : ''}" onclick="newTap(${k})"><img src="${u}" alt="" onerror="const p=this.parentNode;this.remove();p.classList.add('ok');p.insertAdjacentText('afterbegin','✓')">${nMulti ? `<span class="num ${n >= 0 ? 'on' : ''}">${n >= 0 ? n + 1 : ''}</span>` : ''}</div>`;
+    }).join('');
+  document.getElementById('newNext').disabled = !nSel.length;
+}
+function newNext(){
+  if (!nSel.length) return;
+  const picked = nSel.map(k => nFiles[k]);
+  if (nModeV === 'reel') {
+    try { const dt = new DataTransfer(); picked.forEach(f => dt.items.add(f)); const r = document.getElementById('reelMedia'); r.files = dt.files; r.dispatchEvent(new Event('change')); } catch (e) {}
+    switchTo('s-reel'); return;
+  }
+  multiPreview({ files: picked });
+  switchTo('s-create');
+}
+newDraw();
 
 /* ═══ tester: real share handoff ═══ */
 let tFiles = [], tAway = false, tSample = null;
