@@ -441,6 +441,17 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .ed-ptools button{border:1.5px solid #e4e4e0;border-radius:12px;background:white;padding:11px 6px;cursor:pointer;font:900 13px "Nunito",sans-serif;color:#282828;}
 .ed-ptools button.on{background:#64C8C8;border-color:#64C8C8;color:white;}
 
+/* ═══ v15: idea dropdowns ═══ */
+.idbox{background:white;border-radius:18px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,.04);margin-bottom:14px;}
+.idbox label{display:block;font-size:11px;font-weight:900;color:#64C8C8;letter-spacing:.5px;margin:0 0 5px;}
+.idsel{position:relative;margin-bottom:10px;}
+.idsel select,.idsel input{width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none;border:1.5px solid #64C8C8;border-radius:12px;background:white;padding:11px 34px 11px 12px;font:800 14px "Nunito",sans-serif;color:#282828;}
+.idsel::after{content:"⌄";position:absolute;right:13px;top:6px;font-size:18px;font-weight:900;color:#64C8C8;pointer-events:none;}
+.idsel.noarrow::after{display:none;}
+.idrow{display:flex;gap:8px;}
+.idrow .idsel{flex:1;margin-bottom:0;}
+.idgo{border:none;border-radius:12px;background:#64C8C8;color:white;font:900 14px "Nunito",sans-serif;padding:0 16px;cursor:pointer;box-shadow:0 4px 14px rgba(100,200,200,.35);}
+
 /* ═══ tester: real phone = full screen ═══ */
 @media (max-width:520px){
   html,body{height:100%;}
@@ -493,8 +504,15 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
             <div class="ab-sub">Describe it, we build it</div>
           </div>
         </div>
-        <div class="home-sec">💡 One-tap ideas for today</div>
-        <div class="ideas-scroll"><div class="idea-chip" onclick="startIdea('New item drop')">+ New item drop</div><div class="idea-chip" onclick="startIdea('I&#39;m at my booth!')">+ I'm at my booth!</div><div class="idea-chip" onclick="startIdea('Behind the scenes')">+ Behind the scenes</div><div class="idea-chip" onclick="startIdea('Flash sale')">+ Flash sale</div><div class="idea-chip" onclick="startIdea('Teach a class')">+ Teach a class</div><div class="idea-chip" onclick="startIdea('Customer shoutout')">+ Customer shoutout</div></div>
+        <div class="home-sec">💡 Ideas for today</div>
+        <div class="idbox">
+          <label>I SELL</label>
+          <div class="idsel"><select id="idShop" onchange="idShopChange()"><option value="0">Jewelry</option><option value="1">Press-on nails</option><option value="2">Candles & wax melts</option><option value="3">Soap & bath</option><option value="4">Skin care & beauty</option><option value="5">Hair bows & accessories</option><option value="6">Baked goods & treats</option><option value="7">Jams, honey & pantry</option><option value="8">Art & prints</option><option value="9">Photography</option><option value="10">Pottery & ceramics</option><option value="11">Woodwork</option><option value="12">Signs & engraving</option><option value="13">Resin & epoxy</option><option value="14">Crochet & knit</option><option value="15">Sewing & quilts</option><option value="16">Clothing & tees</option><option value="17">Kids & baby</option><option value="18">Pet treats & gear</option><option value="19">Home decor</option><option value="20">Wreaths & florals</option><option value="21">Plants</option><option value="22">Stickers & stationery</option><option value="23">Books & authors</option><option value="24">Toys & games</option><option value="25">Vintage & thrift</option><option value="26">Gifts & more</option><option value="other">Something else…</option></select></div>
+          <div class="idsel noarrow" id="idOtherW" style="display:none"><input id="idOther" placeholder="What do you sell? e.g. dog collars" oninput="localStorage.setItem('mtpShopOther',this.value)"></div>
+          <label>IDEA</label>
+          <div class="idsel"><select id="idIdea"><optgroup label="Show off"><option value="0">New item drop</option><option value="1">Back in stock</option><option value="2">Customer favorite</option><option value="3">Behind the scenes</option><option value="4">Meet the maker</option><option value="5">Custom order showcase</option></optgroup><optgroup label="Sell"><option value="6">Flash sale</option><option value="7">Bundle deal</option><option value="8">Almost sold out</option><option value="9">Gift guide</option><option value="10">Preorders open</option><option value="11">Custom orders open</option></optgroup><optgroup label="Market & events"><option value="12">I'm at my booth today</option><option value="13">Find me at MSC this weekend</option><option value="14">Teach a class</option><option value="15">Pop-up event</option></optgroup><optgroup label="Seasons & holidays"><option value="16">Christmas</option><option value="17">Small Business Saturday</option><option value="18">Valentine's Day</option><option value="19">Mother's Day</option><option value="20">Father's Day</option><option value="21">Spring / Easter</option><option value="22">Summer</option><option value="23">Back to school</option><option value="24">Halloween</option><option value="25">Fall / Thanksgiving</option></optgroup><optgroup label="Say thanks"><option value="26">Customer shoutout</option><option value="27">Giveaway</option><option value="28">Shop anniversary</option><option value="29">Follower milestone</option></optgroup></select></div>
+          <div class="idrow"><div class="idsel"><select id="idKind"><option value="reel">Make a Reel</option><option value="post">Make a Post</option><option value="story">Make a Story</option></select></div><button class="idgo" onclick="idGo()">Make it ›</button></div>
+        </div>
         <div class="resume" onclick="switchTo('s-posts');filterPosts('Draft')">
           <div class="resume-thumbs"><span style="background:#282828"></span><span style="background:#6478B4"></span></div>
           <div style="flex:1"><div class="resume-t">Finish your 2 drafts</div><div class="resume-s">Flash Sale and Class Promo</div></div>
@@ -1418,6 +1436,7 @@ function mkRead(text){
   const themes = [
     { w: ['christmas', 'xmas', 'holiday', 'santa'], top: 'Merry Christmas', emo: ['🎄', '✨'], hello: 'Merry Christmas from my little shop! 🎄✨', tags: '#christmas #holidaygifts #christmasgifts' },
     { w: ['valentine'], top: "Happy Valentine's Day", emo: ['❤️', '💕'], hello: "Happy Valentine's Day! ❤️", tags: '#valentinesday #valentinesgifts' },
+    { w: ['father'], top: "Happy Father's Day", emo: ['💙', '✨'], hello: "Happy Father's Day! 💙", tags: '#fathersday #giftsfordad' },
     { w: ['mother'], top: "Happy Mother's Day", emo: ['🌸', '💕'], hello: "Happy Mother's Day! 🌸", tags: '#mothersday #giftsformom' },
     { w: ['halloween'], top: 'Happy Halloween', emo: ['🎃', '✨'], hello: 'Happy Halloween! 🎃', tags: '#halloween' },
     { w: ['spring', 'easter'], top: 'Hello Spring', emo: ['🌸', '🌷'], hello: 'Spring is here! 🌸', tags: '#spring' },
@@ -1427,7 +1446,13 @@ function mkRead(text){
   const th = themes.find(x => has(...x.w)) || null;
   const isNew = has('new', 'just arrived', 'shelf', 'launch', 'restock'), sale = has('sale', '% off', 'discount', 'deal'),
         weekend = has('weekend', 'market day', 'today', 'come see', 'find me', 'find us'), msc = has('msc', 'market street', 'shelf', 'find me', 'find us', 'come see');
-  const top = th ? th.top : sale ? 'On Sale Now' : isNew ? 'New Arrivals' : weekend ? 'Market Day' : 'From My Shop';
+  const ideaTops = [[['behind the scenes'], 'Behind the Scenes'], [['meet the maker'], 'Meet the Maker'], [['back in stock'], 'Back in Stock'],
+    [['customer favorite'], 'Customer Favorite'], [['custom order'], 'Custom Orders'], [['bundle'], 'Bundle Deal'], [['sold out', 'last chance'], 'Last Chance'],
+    [['gift guide'], 'Gift Guide'], [['preorder'], 'Preorders Open'], [['class', 'workshop'], 'Join My Class'], [['pop-up'], 'Pop-Up Event'],
+    [['small business saturday'], 'Small Business Saturday'], [['father'], "Happy Father's Day"], [['back to school'], 'Back to School'],
+    [['shoutout', 'thank you'], 'Thank You'], [['giveaway'], 'Giveaway Time'], [['anniversary'], 'Shop Anniversary'], [['milestone'], 'Thank You']];
+  const it = ideaTops.find(x => has(...x[0]));
+  const top = th ? th.top : it ? it[1] : sale ? 'On Sale Now' : isNew ? 'New Arrivals' : weekend ? 'Market Day' : 'From My Shop';
   const bottom = isNew && msc ? 'New on the shelf at Market Street Creatives' : msc ? 'Find me at Market Street Creatives' : 'Handmade with love';
   const pill = sale ? ['pill-teal', 'ON SALE'] : isNew ? ['pill-teal', 'NEW ITEMS'] : weekend ? ['pill-peri', 'THIS WEEKEND'] : null;
   const lines = [th ? th.hello : sale ? 'Sale time! 🏷️' : 'Hi friends! 👋'];
@@ -1436,7 +1461,7 @@ function mkRead(text){
   if (weekend && !isNew) lines.push("Come say hi at Market Street Creatives. I'd love to see you!");
   if (msc) lines.push('📍 Find us at Market Street Creatives');
   return { kind, top, bottom, pill, emo: th ? th.emo : ['✨'], msc, cap: lines.join('\n'),
-    tags: '\n\n#MarketStreetCreatives #handmade #shopsmall' + (th ? ' ' + th.tags : '') + (isNew ? ' #newarrivals' : '') + (sale ? ' #sale' : '') };
+    tags: '\n\n#MarketStreetCreatives #handmade #shopsmall' + (idTag ? ' #' + idTag : '') + (th ? ' ' + th.tags : '') + (isNew ? ' #newarrivals' : '') + (sale ? ' #sale' : '') };
 }
 function mkStart(){
   const text = document.getElementById('mkAsk').value.trim();
@@ -1488,6 +1513,31 @@ function edFitT(){ const sl = edCurSl(); if (!sl) return; sl.fit = !sl.fit; sl.z
 function edReset(){ const sl = edCurSl(); if (!sl) return; sl.rot = 0; sl.zoom = 1; sl.dx = sl.dy = 0; sl.fit = false; edChanged(); }
 function edFitBtn(){ const b = document.getElementById('edFit'), sl = edCurSl(); if (b) { b.classList.toggle('on', !!(sl && sl.fit)); b.textContent = sl && sl.fit ? 'Fill the frame' : 'Show whole photo'; } }
 const _edUI = edUI; edUI = function(){ _edUI(); edFitBtn(); };
+
+/* ═══ v15: idea dropdowns on Home ═══ */
+const ID_SHOPS = [["handmade jewelry", "handmadejewelry"], ["press-on nails", "pressonnails"], ["candles", "candles"], ["soaps and bath goodies", "handmadesoap"], ["skin care", "smallbatchskincare"], ["hair accessories", "hairbows"], ["baked goods", "homebaker"], ["pantry goods", "smallbatch"], ["art prints", "artprints"], ["photography", "photography"], ["pottery", "pottery"], ["woodwork", "woodworking"], ["custom signs", "customsigns"], ["resin pieces", "resinart"], ["crochet pieces", "crochet"], ["sewn goods", "sewing"], ["clothing", "smallbusinessclothing"], ["kids and baby goods", "handmadebaby"], ["pet treats and gear", "pettreats"], ["home decor", "homedecor"], ["wreaths and florals", "wreaths"], ["plants", "plantshop"], ["stickers and stationery", "stickershop"], ["books", "indieauthor"], ["toys", "handmadetoys"], ["vintage finds", "vintage"], ["gifts", "giftideas"]];
+const ID_IDEAS = ["introducing new items on the shelf at MSC", "announcing my best sellers are back in stock at MSC", "showing off a customer favorite", "showing behind the scenes of how I make my", "to meet the maker behind my", "showing a custom order I made", "for a flash sale on my", "for a bundle deal sale on my", "saying last chance, my items are almost sold out at MSC", "as a gift guide for my", "announcing preorders are open for my new items", "announcing custom orders are open for my", "saying come find me at my booth at Market Street today", "saying find me at Market Street this weekend", "inviting people to my class at Market Street", "announcing a pop-up event at Market Street", "celebrating Christmas with my new items at MSC", "for Small Business Saturday at Market Street, shop small", "for Valentine's Day gifts from my", "for Mother's Day gifts from my", "for Father's Day gifts from my", "welcoming spring with my", "welcoming summer with my", "for back to school with my", "for Halloween with my", "welcoming fall with my", "giving a thank you shoutout to my customers", "announcing a giveaway of my", "celebrating my shop anniversary", "thanking my followers for a milestone"];
+let idTag = '';
+function idShopChange(){
+  const v = document.getElementById('idShop').value; localStorage.setItem('mtpShop', v);
+  idTag = v === 'other' ? '' : ID_SHOPS[+v][1];
+  document.getElementById('idOtherW').style.display = v === 'other' ? '' : 'none';
+}
+(function idLoad(){
+  const v = localStorage.getItem('mtpShop'); if (v !== null && document.querySelector('#idShop option[value="' + v + '"]')) document.getElementById('idShop').value = v;
+  document.getElementById('idOther').value = localStorage.getItem('mtpShopOther') || ''; idShopChange();
+})();
+function idGo(){
+  const sv = document.getElementById('idShop').value, kind = document.getElementById('idKind').value;
+  const other = document.getElementById('idOther').value.trim();
+  const what = sv === 'other' ? (other || 'handmade items') : ID_SHOPS[+sv][0];
+  idTag = sv === 'other' ? '' : ID_SHOPS[+sv][1];
+  let phrase = ID_IDEAS[+document.getElementById('idIdea').value];
+  phrase = / my$/.test(phrase) ? phrase + ' ' + what : phrase + ' (I sell ' + what + ')';
+  newStart(kind);
+  document.getElementById('mkAsk').value = 'Make a ' + kind + ' ' + phrase;
+  mkStart();
+}
 
 /* ═══ tester: real share handoff ═══ */
 let tFiles = [], tAway = false, tSample = null;
