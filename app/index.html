@@ -375,7 +375,7 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .ig-del{position:absolute;right:10px;bottom:10px;z-index:3;border:none;border-radius:14px;background:rgba(40,40,40,.7);color:white;font:800 11px "Nunito",sans-serif;padding:6px 10px;cursor:pointer;display:none;}
 #s-edit{background:white;}
 .ed-stage{background:#F5F5F3;display:flex;justify-content:center;padding:12px 0;position:relative;}
-.ed-stage canvas{max-width:86%;height:min(44vh,360px);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);background:#F2F1EE;display:block;touch-action:none;}
+.ed-stage canvas{max-width:86%;height:min(40vh,330px);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);background:#F2F1EE;display:block;}
 .ed-play{position:absolute;right:14px;bottom:18px;border:none;border-radius:16px;background:rgba(40,40,40,.8);color:white;font:900 12px "Nunito",sans-serif;padding:7px 12px;cursor:pointer;}
 .ed-busy{position:absolute;inset:0;background:rgba(245,245,243,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:20;font-weight:900;color:#282828;font-size:15px;text-align:center;}
 .ed-busy.on{display:flex;}
@@ -434,6 +434,12 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .mk-card .go{width:100%;border:none;border-radius:14px;background:#64C8C8;color:white;font:900 16px "Nunito",sans-serif;padding:14px;cursor:pointer;}
 .mk-card .no{width:100%;border:none;background:none;color:#888;font:800 13px "Nunito",sans-serif;padding:10px;cursor:pointer;}
 #s-new{position:relative;}
+
+/* ═══ v14: Photo tools ═══ */
+.ed-tabs button{padding:8px 2px;}
+.ed-ptools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.ed-ptools button{border:1.5px solid #e4e4e0;border-radius:12px;background:white;padding:11px 6px;cursor:pointer;font:900 13px "Nunito",sans-serif;color:#282828;}
+.ed-ptools button.on{background:#64C8C8;border-color:#64C8C8;color:white;}
 
 /* ═══ tester: real phone = full screen ═══ */
 @media (max-width:520px){
@@ -524,12 +530,17 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
         <div class="ed-busy" id="edBusy"><span id="edBusyT">Making your reel…</span><div class="bar"><i id="edBar"></i></div><small>Keep this screen open</small></div></div>
       <div class="ed-sel" id="edSel"><button onclick="edSize(0.85)">− Smaller</button><button onclick="edSize(1.18)">+ Bigger</button><button id="edAll" onclick="edAllToggle()">Every photo</button><button onclick="edDel()">Remove</button></div>
       <div class="ed-strip" id="edStrip"></div>
-      <div class="ed-tabs"><button class="on" data-p="looks" onclick="edTab('looks')">Looks</button><button data-p="words" onclick="edTab('words')">Words</button><button data-p="stk" onclick="edTab('stk')">Stickers</button><button data-p="time" id="edTimeTab" onclick="edTab('time')">Timing</button></div>
+      <div class="ed-tabs"><button class="on" data-p="looks" onclick="edTab('looks')">Looks</button><button data-p="photo" onclick="edTab('photo')">Photo</button><button data-p="words" onclick="edTab('words')">Words</button><button data-p="stk" onclick="edTab('stk')">Stickers</button><button data-p="time" id="edTimeTab" onclick="edTab('time')">Timing</button></div>
       <div class="ed-body">
         <div class="ed-pan on" id="pan-looks"><div class="ed-looks" id="edLooks">
           <div data-l="clean" onclick="edLook('clean')"><canvas width="84" height="105"></canvas>Clean</div>
           <div data-l="coll" onclick="edLook('coll')"><canvas width="84" height="105"></canvas>Collection</div></div>
           <div class="ed-note">Collection puts your photo on a soft card with a title above and the name below.</div></div>
+        <div class="ed-pan" id="pan-photo">
+          <div class="ed-ptools"><button onclick="edRot()">↻ Rotate</button><button id="edFit" onclick="edFitT()">Show whole photo</button>
+          <button onclick="edZoom(1.15)">＋ Zoom in</button><button onclick="edZoom(1/1.15)">－ Zoom out</button></div>
+          <div class="ed-ptools" style="grid-template-columns:1fr"><button onclick="edReset()">Reset this photo</button></div>
+          <div class="ed-note">While this tab is open, drag the photo in the preview to move it. Changes are for the photo you're on.</div></div>
         <div class="ed-pan" id="pan-words">
           <div class="ed-f"><label>Name for this photo</label><input id="edName" placeholder="e.g. Candy Cane Glitter" oninput="edSetName(this.value)"></div>
           <div class="ed-f" data-coll><label>Top line</label><input id="edTop" value="Holiday Collection" oninput="edChanged()"></div>
@@ -1188,7 +1199,7 @@ let edMode = 'post', edSlides = [], edK = 0, edSec = 3, edLookV = 'clean', edStk
 const edCv = document.getElementById('edCv'), edG = edCv.getContext('2d');
 const edLogo = new Image(); edLogo.src = document.querySelector('.home-hero img').src; document.getElementById('edLogoBtn').src = edLogo.src;
 function edStart(mode, files){
-  edMode = mode; edK = 0; edStk = []; edCap = null; document.getElementById('edTipT').innerHTML = 'Same as Instagram: add words and stickers, drag them where you want, then tap <b>Next</b>.'; edSelS = null; edOut = null; edPlaying = false;
+  edMode = mode; edK = 0; edStk = []; edCap = null; document.getElementById('edTipT').innerHTML = 'Same as Instagram: rotate or fix photos in <b>Photo</b>, add words and stickers, then tap <b>Next</b>.'; edSelS = null; edOut = null; edPlaying = false;
   edLook(mode === 'post' ? 'clean' : 'coll', true);
   edCv.width = 1080; edCv.height = mode === 'post' ? 1350 : 1920;
   document.getElementById('edTitle').textContent = {post:'New post', story:'New story', reel:'New reel'}[mode];
@@ -1201,7 +1212,7 @@ function edStart(mode, files){
   edTab('looks'); switchTo('s-edit'); edDraw();
 }
 function edTab(p){
-  document.querySelectorAll('.ed-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  edPanel = p; document.querySelectorAll('.ed-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p)); edFitBtn();
   document.querySelectorAll('.ed-pan').forEach(x => x.classList.toggle('on', x.id === 'pan-' + p));
   if (p === 'looks') edThumbs();
 }
@@ -1220,7 +1231,7 @@ function edDraw(){
 }
 function edUI(){
   document.getElementById('edStrip').style.display = edSlides.length > 1 ? '' : 'none';
-  document.getElementById('edStrip').innerHTML = edSlides.map((sl, k) => `<div class="${k === edK ? 'on' : ''}" onclick="edPick(${k})"><img src="${sl.url}" alt="" onerror="this.remove()"><span>${k + 1}</span></div>`).join('');
+  document.getElementById('edStrip').innerHTML = edSlides.map((sl, k) => `<div class="${k === edK ? 'on' : ''}" onclick="edPick(${k})"><img src="${sl.url}" alt="" style="transform:rotate(${sl.rot || 0}deg)" onerror="this.remove()"><span>${k + 1}</span></div>`).join('');
   const n = document.getElementById('edName'); if (document.activeElement !== n) n.value = edSlides[edK] ? edSlides[edK].name : '';
   document.getElementById('edSel').classList.toggle('on', !!edSelS);
   if (edSelS) document.getElementById('edAll').classList.toggle('on', !!edSelS.all);
@@ -1255,7 +1266,7 @@ function edFrame(g, W, H, k, lt, still, sel){
     edSpaced(g, (document.getElementById('edTop').value || '').toUpperCase(), W / 2, L.top, 9);
     g.globalAlpha = Math.max(0, fade);
     g.save(); g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = '#fff'; g.fillRect(x0, L.y, L.S, L.S); g.restore();
-    if (sl && sl.img) edCover(g, sl.img, x0, L.y, L.S, L.S, z); else { g.fillStyle = '#e4e4e0'; g.fillRect(x0, L.y, L.S, L.S); }
+    if (sl && sl.img) edPhoto(g, sl, x0, L.y, L.S, L.S, z, '#fff'); else { g.fillStyle = '#e4e4e0'; g.fillRect(x0, L.y, L.S, L.S); }
     g.fillStyle = '#3E4A45'; g.font = '500 ' + (tall ? 62 : 52) + 'px "Helvetica Neue", Arial, sans-serif';
     edSpaced(g, ((sl && sl.name) || '').toUpperCase(), W / 2, L.name, 10);
     g.globalAlpha = 1; g.fillStyle = '#6b6b6b'; g.font = 'italic ' + (tall ? 54 : 46) + 'px Georgia, "Times New Roman", serif';
@@ -1263,7 +1274,7 @@ function edFrame(g, W, H, k, lt, still, sel){
   } else {
     g.fillStyle = '#F5F5F3'; g.fillRect(0, 0, W, H);
     g.globalAlpha = Math.max(0, fade);
-    if (sl && sl.img) edCover(g, sl.img, 0, 0, W, H, z); else { g.fillStyle = '#e4e4e0'; g.fillRect(0, 0, W, H); }
+    if (sl && sl.img) edPhoto(g, sl, 0, 0, W, H, z, '#F5F5F3'); else { g.fillStyle = '#e4e4e0'; g.fillRect(0, 0, W, H); }
     if (sl && sl.name) {
       g.font = '900 56px Nunito, sans-serif'; const tw = g.measureText(sl.name).width + 70, by = H - (tall ? 330 : 170);
       g.fillStyle = 'rgba(255,255,255,.92)'; edRound(g, (W - tw) / 2, by - 66, tw, 96, 48); g.fill();
@@ -1313,16 +1324,26 @@ function edAllToggle(){ if (edSelS) { edSelS.all = !edSelS.all; edSelS.k = edK; 
 function edDel(){ edStk = edStk.filter(x => x !== edSelS); edSelS = null; edChanged(); }
 (function edDrag(){
   let drag = null;
-  const pt = e => { const r = edCv.getBoundingClientRect(); return [(e.clientX - r.left) * edCv.width / r.width, (e.clientY - r.top) * edCv.height / r.height]; };
-  edCv.addEventListener('pointerdown', e => {
-    if (edPlaying || edRec) return; const [x, y] = pt(e);
-    const hit = edStk.filter(st => (st.all || st.k === edK) && st._b).reverse().find(st => x >= st._b[0] && x <= st._b[0] + st._b[2] && y >= st._b[1] && y <= st._b[1] + st._b[3]);
-    edSelS = hit || null; if (hit) { drag = { st: hit, dx: hit.x * edCv.width - x, dy: hit.y * edCv.height - y }; try { edCv.setPointerCapture(e.pointerId); } catch (er) {} }
-    edDraw();
-  });
-  edCv.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = pt(e);
-    drag.st.x = Math.max(0, Math.min(1, (x + drag.dx) / edCv.width)); drag.st.y = Math.max(0, Math.min(1, (y + drag.dy) / edCv.height)); edOut = null; edDraw(); });
-  const up = () => { drag = null; }; edCv.addEventListener('pointerup', up); edCv.addEventListener('pointercancel', up);
+  const pt = (cx, cy) => { const r = edCv.getBoundingClientRect(); return [(cx - r.left) * edCv.width / r.width, (cy - r.top) * edCv.height / r.height]; };
+  const hitAt = (x, y) => edStk.filter(st => (st.all || st.k === edK) && st._b).reverse().find(st => x >= st._b[0] && x <= st._b[0] + st._b[2] && y >= st._b[1] && y <= st._b[1] + st._b[3]);
+  function start(cx, cy){
+    if (edPlaying || edRec) return false; const [x, y] = pt(cx, cy), hit = hitAt(x, y);
+    if (hit) { edSelS = hit; drag = { st: hit, dx: hit.x * edCv.width - x, dy: hit.y * edCv.height - y }; edDraw(); return true; }
+    if (edPanel === 'photo' && edSlides[edK]) { const sl = edSlides[edK]; edSelS = null; drag = { photo: sl, x0: x, y0: y, dx0: sl.dx || 0, dy0: sl.dy || 0 }; edDraw(); return true; }
+    if (edSelS) { edSelS = null; edDraw(); } return false;
+  }
+  function move(cx, cy){
+    if (!drag) return; const [x, y] = pt(cx, cy);
+    if (drag.st) { drag.st.x = Math.max(0, Math.min(1, (x + drag.dx) / edCv.width)); drag.st.y = Math.max(0, Math.min(1, (y + drag.dy) / edCv.height)); }
+    else { const f = edBox(); drag.photo.dx = drag.dx0 + (x - drag.x0) / f; drag.photo.dy = drag.dy0 + (y - drag.y0) / f; }
+    edOut = null; edDraw();
+  }
+  edCv.addEventListener('touchstart', e => { if (e.touches.length === 1 && start(e.touches[0].clientX, e.touches[0].clientY)) e.preventDefault(); }, { passive: false });
+  edCv.addEventListener('touchmove', e => { if (drag) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+  edCv.addEventListener('touchend', () => { drag = null; }); edCv.addEventListener('touchcancel', () => { drag = null; });
+  edCv.addEventListener('mousedown', e => { start(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', e => { if (drag) move(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', () => { drag = null; });
 })();
 function edRun(onFrame){   // plays the reel once, in real time; onFrame(t, total)
   const total = Math.max(edSlides.length, 1) * edSec, t0 = performance.now();
@@ -1442,10 +1463,31 @@ function mkGo(files){
   edStk.push({ type: 'emoji', text: p.emo[0], x: 0.14, y: tall ? 0.075 : 0.07, s: 0.7, k: 0, all: true });
   if (p.msc && tall) edStk.push({ type: 'find', text: '', x: 0.5, y: 0.935, s: 0.8, k: 0, all: true });
   edCap = p.cap; edTags = p.tags; edSelS = null; edOut = null;
-  document.getElementById('edTipT').innerHTML = '✨ We made this from your words. Name your photos, add or move tags, then tap <b>Next</b>.';
+  document.getElementById('edTipT').innerHTML = '✨ We made this from your words. Fix photos in <b>Photo</b>, add tags in <b>Stickers</b>, then tap <b>Next</b>.';
   edTab('words'); edDraw();
   if (p.kind === 'reel') setTimeout(edPlayReel, 400);
 }
+
+/* ═══ v14: Photo tools ═══ */
+let edPanel = 'looks';
+function edBox(){ return edLookV === 'coll' ? (edCv.height > 1500 ? 1000 : 860) : edCv.width; }
+function edPhoto(g, sl, x, y, w, h, z, bg){
+  const im = sl.img, rot = sl.rot || 0, side = rot % 180 !== 0;
+  const iw = side ? im.height : im.width, ih = side ? im.width : im.height;
+  const sc = (sl.fit ? Math.min(w / iw, h / ih) : Math.max(w / iw, h / ih)) * z * (sl.zoom || 1);
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+  if (sl.fit) { g.fillStyle = bg; g.fillRect(x, y, w, h); }
+  g.translate(x + w / 2 + (sl.dx || 0) * w, y + h / 2 + (sl.dy || 0) * h); g.rotate(rot * Math.PI / 180);
+  g.drawImage(im, -im.width * sc / 2, -im.height * sc / 2, im.width * sc, im.height * sc);
+  g.restore();
+}
+function edCurSl(){ return edSlides[edK]; }
+function edRot(){ const sl = edCurSl(); if (!sl) return; sl.rot = ((sl.rot || 0) + 90) % 360; sl.dx = sl.dy = 0; edChanged(); }
+function edZoom(f){ const sl = edCurSl(); if (!sl) return; sl.zoom = Math.max(0.5, Math.min(4, (sl.zoom || 1) * f)); edChanged(); }
+function edFitT(){ const sl = edCurSl(); if (!sl) return; sl.fit = !sl.fit; sl.zoom = 1; sl.dx = sl.dy = 0; edChanged(); }
+function edReset(){ const sl = edCurSl(); if (!sl) return; sl.rot = 0; sl.zoom = 1; sl.dx = sl.dy = 0; sl.fit = false; edChanged(); }
+function edFitBtn(){ const b = document.getElementById('edFit'), sl = edCurSl(); if (b) { b.classList.toggle('on', !!(sl && sl.fit)); b.textContent = sl && sl.fit ? 'Fill the frame' : 'Show whole photo'; } }
+const _edUI = edUI; edUI = function(){ _edUI(); edFitBtn(); };
 
 /* ═══ tester: real share handoff ═══ */
 let tFiles = [], tAway = false, tSample = null;
