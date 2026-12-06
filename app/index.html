@@ -371,6 +371,27 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .ig-modes button.on{background:white;color:#282828;}
 #s-new{background:white;}
 
+/* ═══ v11: Reel maker (like Instagram's reel editor) ═══ */
+#s-reelmake{background:white;}
+.rm-stage{background:#F5F5F3;display:flex;justify-content:center;padding:12px 0;position:relative;}
+.rm-stage canvas{height:min(46vh,380px);aspect-ratio:9/16;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);background:#F2F1EE;display:block;}
+.rm-strip{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px;background:white;}
+.rm-strip div{flex:none;width:48px;height:64px;border-radius:8px;overflow:hidden;background:#e4e4e0;border:2px solid transparent;cursor:pointer;position:relative;}
+.rm-strip div.on{border-color:#6478B4;}
+.rm-strip img{width:100%;height:100%;object-fit:cover;display:block;}
+.rm-strip span{position:absolute;left:3px;bottom:2px;color:white;font-size:10px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.6);}
+.rm-body{padding:6px 14px 90px;background:white;}
+.rm-f{margin-top:10px;}
+.rm-f label{display:block;font-size:11px;font-weight:900;color:#6478B4;margin-bottom:4px;}
+.rm-f input{width:100%;box-sizing:border-box;border:1.5px solid #e0ddf0;border-radius:10px;padding:9px 11px;font:700 14px "Nunito",sans-serif;color:#282828;background:#fff;}
+.rm-chips{display:flex;gap:6px;}
+.rm-busy{position:absolute;inset:0;background:rgba(245,245,243,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:20;font-weight:900;color:#282828;font-size:15px;text-align:center;}
+.rm-busy.on{display:flex;}
+.rm-busy .bar{width:70%;height:8px;border-radius:4px;background:#e4e4e0;overflow:hidden;}
+.rm-busy .bar i{display:block;height:100%;width:0;background:#6478B4;}
+.rm-busy small{font-size:11px;color:#888;font-weight:700;}
+#prevVid{width:100%;height:100%;object-fit:contain;background:#F2F1EE;display:none;}
+
 /* ═══ tester: real phone = full screen ═══ */
 @media (max-width:520px){
   html,body{height:100%;}
@@ -445,6 +466,25 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
       <div class="ig-modes"><button class="on" data-m="post" onclick="newMode('post')">POST</button><button data-m="reel" onclick="newMode('reel')">REEL</button></div>
     </div>
 
+
+    <!-- ═══ v11: REEL MAKER (like Instagram's reel editor) ═══ -->
+    <div id="s-reelmake" class="screen">
+      <div class="ig-bar"><button class="x" onclick="switchTo('s-new')" aria-label="Back">‹</button><b>New reel</b><button class="nx" style="color:#6478B4" onclick="reelNext()">Next</button></div>
+      <div class="ig-tip" style="background:#EEF0F8;color:#3d4a7a"><span>📱</span><span>Same as Instagram: your photos line up below. Tap <b>Next</b> when it looks right.</span></div>
+      <div class="rm-stage"><canvas id="rmCanvas" width="1080" height="1920"></canvas>
+        <div class="rm-busy" id="rmBusy">Making your reel…<div class="bar"><i id="rmBar"></i></div><small>Keep this screen open</small></div></div>
+      <div class="rm-strip" id="rmStrip"></div>
+      <div class="rm-body">
+        <div class="rm-f"><label>Name for this photo</label><input id="rmName" placeholder="e.g. Candy Cane Glitter" oninput="rmSetName(this.value)"></div>
+        <div class="rm-f"><label>Top line</label><input id="rmTop" value="Holiday Collection" oninput="rmDirty()"></div>
+        <div class="rm-f"><label>Bottom line</label><input id="rmBottom" value="From Our Hand To Yours" oninput="rmDirty()"></div>
+        <div class="rm-f"><label>Time on each photo</label><div class="rm-chips">
+          <div class="tone" onclick="rmSpeed(this,2)" style="cursor:pointer;">2 sec</div>
+          <div class="tone on" onclick="rmSpeed(this,3)" style="cursor:pointer;">3 sec</div>
+          <div class="tone" onclick="rmSpeed(this,4)" style="cursor:pointer;">4 sec</div></div></div>
+      </div>
+    </div>
+
     <!-- ═══ CREATE STEP 1 — DESCRIBE ═══ -->
     <div id="s-create" class="screen">
       <div class="scr-hdr teal">
@@ -473,7 +513,7 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
       <div class="create-body">
         <div class="stepper"><div class="st done"><b>✓</b>Describe</div><i></i><div class="st done"><b>✓</b>Template</div><i></i><div class="st on"><b>3</b>Finish</div></div>
         <div class="photo-stage" id="previewZone" onclick="document.getElementById('multiUpload').click()">
-          <img id="prevImg" src="" alt="">
+          <img id="prevImg" src="" alt=""><video id="prevVid" muted loop playsinline></video>
           <div class="pz-ph" id="pzPh">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#64C8C8" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             <div class="ps-t">+ Add photos</div>
@@ -861,7 +901,7 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 <p class="hint">Tap nav tabs · Upload buttons are live · Try the Profile modals</p>
 
 <script>
-const screenMap={'s-new':'nb-create','s-home':'nb-home','s-create':'nb-create','s-create2':'nb-create','s-reel':'nb-create','s-templates':'nb-templates','s-posts':'nb-posts','s-profile':'nb-profile'};
+const screenMap={'s-reelmake':'nb-create','s-new':'nb-create','s-home':'nb-home','s-create':'nb-create','s-create2':'nb-create','s-reel':'nb-create','s-templates':'nb-templates','s-posts':'nb-posts','s-profile':'nb-profile'};
 function switchTo(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
@@ -1011,7 +1051,7 @@ function stuck(){
 
 /* ═══ v10: New post screen ═══ */
 let nFiles = [], nUrls = [], nCur = 0, nMulti = false, nSel = [], nModeV = 'post';
-function newStart(m){ newMode(m); switchTo('s-new'); }
+function newStart(m){ nSel = []; nMulti = false; document.getElementById('newMulti').classList.remove('on'); newMode(m); newDraw(); switchTo('s-new'); }
 function newMode(m){
   nModeV = m;
   document.querySelectorAll('.ig-modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
@@ -1058,13 +1098,116 @@ function newNext(){
   if (!nSel.length) return;
   const picked = nSel.map(k => nFiles[k]);
   if (nModeV === 'reel') {
-    try { const dt = new DataTransfer(); picked.forEach(f => dt.items.add(f)); const r = document.getElementById('reelMedia'); r.files = dt.files; r.dispatchEvent(new Event('change')); } catch (e) {}
-    switchTo('s-reel'); return;
+    reelStart(picked); return;
   }
-  multiPreview({ files: picked });
+  finishMode(false); multiPreview({ files: picked });
   switchTo('s-create');
 }
 newDraw();
+
+/* ═══ v11: Reel maker ═══ */
+let rmSlides = [], rmCur = 0, rmSec = 3, rmT0 = performance.now(), rmRec = false, reelFile = null;
+const rmCv = document.getElementById('rmCanvas'), rmG = rmCv.getContext('2d');
+function reelStart(files){
+  rmSlides = files.filter(f => (f.type || 'image/').startsWith('image/')).map(f => {
+    const sl = { file: f, url: URL.createObjectURL(f), img: null, name: '' };
+    const im = new Image(); im.onload = () => { sl.img = im; }; im.onerror = () => { rmSlides = rmSlides.filter(x => x !== sl); rmCur = 0; rmDrawStrip(); }; im.src = sl.url; return sl;
+  });
+  rmCur = 0; rmT0 = performance.now(); rmDrawStrip(); switchTo('s-reelmake');
+}
+function rmDrawStrip(){
+  document.getElementById('rmStrip').innerHTML = rmSlides.map((sl, k) =>
+    `<div class="${k === rmCur ? 'on' : ''}" onclick="rmPick(${k})"><img src="${sl.url}" alt="" onerror="this.remove()"><span>${k + 1}</span></div>`).join('');
+  const n = document.getElementById('rmName'); n.value = rmSlides[rmCur] ? rmSlides[rmCur].name : '';
+}
+function rmPick(k){ rmCur = k; rmT0 = performance.now() - k * rmSec * 1000; rmDrawStrip(); }
+function rmSetName(v){ if (rmSlides[rmCur]) rmSlides[rmCur].name = v; rmDirty(); }
+function rmDirty(){ reelFile = null; }
+function rmSpeed(el, sec){ document.querySelectorAll('#s-reelmake .tone').forEach(t => t.classList.toggle('on', t === el)); rmSec = sec; rmT0 = performance.now(); rmDirty(); }
+function rmSpaced(text, x, y, sp){
+  const g = rmG; const chars = [...text]; let w = 0;
+  chars.forEach(c => w += g.measureText(c).width + sp); w -= sp;
+  let cx = x - w / 2; const a = g.textAlign; g.textAlign = 'left';
+  chars.forEach(c => { g.fillText(c, cx, y); cx += g.measureText(c).width + sp; }); g.textAlign = a;
+}
+function rmFrame(t){            // t = seconds since the reel began
+  const g = rmG, W = 1080, H = 1920, n = Math.max(rmSlides.length, 1);
+  const k = Math.min(Math.floor(t / rmSec), n - 1), lt = t - k * rmSec, sl = rmSlides[k];
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#F4F3F0'); bg.addColorStop(1, '#ECEBE7');
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const fade = Math.min(1, lt / 0.5) * Math.min(1, (rmSec - lt) / 0.4 + (k === n - 1 ? 1 : 0));
+  g.textAlign = 'center'; g.fillStyle = '#3E4A45';
+  g.font = '600 38px "Helvetica Neue", Arial, sans-serif';
+  rmSpaced((document.getElementById('rmTop').value || '').toUpperCase(), W / 2, 250, 9);
+  g.globalAlpha = Math.max(0, fade);
+  const S = 1000, x0 = 40, y0 = 400, z = 1 + 0.05 * (lt / rmSec);
+  g.save(); g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 40; g.shadowOffsetY = 14;
+  g.fillStyle = '#fff'; g.fillRect(x0, y0, S, S); g.restore();
+  g.save(); g.beginPath(); g.rect(x0, y0, S, S); g.clip();
+  if (sl && sl.img) {
+    const im = sl.img, r = Math.max(S / im.width, S / im.height) * z, w = im.width * r, h = im.height * r;
+    g.drawImage(im, x0 + (S - w) / 2, y0 + (S - h) / 2, w, h);
+  } else { g.fillStyle = '#e4e4e0'; g.fillRect(x0, y0, S, S); g.fillStyle = '#888'; g.font = '800 48px Nunito, sans-serif'; g.fillText(sl ? 'Your photo' : 'Pick photos first', W / 2, y0 + S / 2); }
+  g.restore();
+  g.fillStyle = '#3E4A45'; g.font = '500 62px "Helvetica Neue", Arial, sans-serif';
+  rmSpaced(((sl && sl.name) || '').toUpperCase(), W / 2, 1560, 10);
+  g.globalAlpha = 1; g.fillStyle = '#6b6b6b'; g.font = 'italic 54px Georgia, "Times New Roman", serif';
+  g.fillText(document.getElementById('rmBottom').value || '', W / 2, 1650);
+}
+(function rmLoop(){
+  if (!rmRec && document.getElementById('s-reelmake').classList.contains('active')) {
+    const total = Math.max(rmSlides.length, 1) * rmSec, t = ((performance.now() - rmT0) / 1000) % total;
+    const k = Math.min(Math.floor(t / rmSec), rmSlides.length - 1);
+    if (k !== rmCur && document.activeElement.id !== 'rmName') { rmCur = k; rmDrawStrip(); }
+    rmFrame(t);
+  }
+  requestAnimationFrame(rmLoop);
+})();
+function rmType(){
+  const list = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
+  return window.MediaRecorder ? list.find(m => MediaRecorder.isTypeSupported(m)) : null;
+}
+async function rmRecord(){
+  const type = rmType(); if (!type || !rmCv.captureStream) return null;
+  const stream = rmCv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6e6 });
+  const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
+  const total = Math.max(rmSlides.length, 1) * rmSec, bar = document.getElementById('rmBar');
+  rmRec = true; document.getElementById('rmBusy').classList.add('on');
+  const done = new Promise(r => rec.onstop = r);
+  rmFrame(0); rec.start(500); const t0 = performance.now();
+  await new Promise(res => { (function tick(){
+    const t = (performance.now() - t0) / 1000;
+    if (t >= total) { rmFrame(total - 0.01); res(); return; }
+    rmFrame(t); bar.style.width = Math.round(100 * t / total) + '%'; requestAnimationFrame(tick); })(); });
+  await new Promise(r => { const e = performance.now() + 700; (function hold(){ rmFrame(total - 0.01); performance.now() < e ? requestAnimationFrame(hold) : r(); })(); });
+  rec.stop(); await done; stream.getTracks().forEach(t => t.stop());
+  rmRec = false; document.getElementById('rmBusy').classList.remove('on'); bar.style.width = '0';
+  const ext = type.includes('mp4') ? 'mp4' : 'webm';
+  return new File([new Blob(parts, { type: type.split(';')[0] })], 'my-reel.' + ext, { type: type.split(';')[0] });
+}
+async function reelNext(){
+  if (!rmSlides.length) { switchTo('s-new'); return; }
+  if (!reelFile) reelFile = await rmRecord();
+  finishMode(true);
+  const v = document.getElementById('prevVid'), img = document.getElementById('prevImg'), ph = document.getElementById('pzPh');
+  if (reelFile) { v.src = URL.createObjectURL(reelFile); v.style.display = 'block'; img.style.display = 'none'; ph.style.display = 'none'; v.play().catch(() => {}); }
+  else { img.style.display = 'none'; v.style.display = 'none'; ph.style.display = ''; ph.querySelector('.ps-t').textContent = '✓ Reel ready'; }
+  const th = document.getElementById('thumbs'); th.innerHTML = '';
+  try { tFiles = reelFile ? [reelFile] : rmSlides.map(s => s.file); } catch (e) {}
+  const names = rmSlides.map(s => s.name).filter(Boolean);
+  const cap = document.querySelector('#s-create2 textarea.cap-input');
+  if (cap) cap.value = (document.getElementById('rmTop').value || 'New collection') + ' ✨' + (names.length ? '\n' + names.join(' · ') : '') + '\n' + (document.getElementById('rmBottom').value || '') + '\n\n#handmade #shopsmall #pressonnails';
+  switchTo('s-create2');
+}
+function finishMode(isReel){
+  const scr = document.getElementById('s-create2');
+  scr.querySelector('.hdr-title').textContent = isReel ? 'Finish your reel' : 'Finish your post';
+  scr.querySelector('.hdr-sub').textContent = isReel ? 'Your reel is made. Check the caption, then share' : 'Add photos, tweak, share';
+  scr.querySelector('.scr-hdr').classList.toggle('periwinkle', isReel); scr.querySelector('.scr-hdr').classList.toggle('teal', !isReel);
+  scr.querySelector('.stepper').style.display = isReel ? 'none' : '';
+  scr.querySelector('.tools-row').style.display = isReel ? 'none' : '';
+  if (!isReel) { const v = document.getElementById('prevVid'); v.pause(); v.style.display = 'none'; }
+}
 
 /* ═══ tester: real share handoff ═══ */
 let tFiles = [], tAway = false, tSample = null;
