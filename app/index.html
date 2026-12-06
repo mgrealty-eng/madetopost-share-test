@@ -452,6 +452,16 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .idrow .idsel{flex:1;margin-bottom:0;}
 .idgo{border:none;border-radius:12px;background:#64C8C8;color:white;font:900 14px "Nunito",sans-serif;padding:0 16px;cursor:pointer;box-shadow:0 4px 14px rgba(100,200,200,.35);}
 
+/* ═══ v16: Story card + Post to ═══ */
+.ab-story{grid-column:1 / -1;min-height:0;flex-direction:row;align-items:center;gap:14px;padding:16px 18px;background:#64C8C8;box-shadow:0 6px 20px rgba(100,200,200,0.35);}
+.ab-story .ab-icon{background:rgba(255,255,255,0.22);margin:0;flex:none;}
+.ab-story .ab-title{color:white;margin:0;}
+.ab-story .ab-sub{color:rgba(255,255,255,0.85);}
+.ptbox{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0 4px;font-size:12px;font-weight:900;color:#282828;}
+.ptbox .pchip{font-size:12px;padding:7px 12px;display:inline-flex;align-items:center;gap:5px;}
+.ptbox .pchip i{font-style:normal;font-size:13px;}
+.ptnote{font-size:10px;font-weight:700;color:#aaa;width:100%;}
+
 /* ═══ tester: real phone = full screen ═══ */
 @media (max-width:520px){
   html,body{height:100%;}
@@ -503,7 +513,13 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
             <div class="ab-title">Create a Reel</div>
             <div class="ab-sub">Describe it, we build it</div>
           </div>
+          <div class="ab ab-story" onclick="newStart('story')">
+            <div class="ab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><circle cx="12" cy="12" r="3"/></svg></div>
+            <div><div class="ab-title">Create a Story</div>
+            <div class="ab-sub">Full-screen, disappears after 24 hours</div></div>
+          </div>
         </div>
+        <div class="ptbox" data-pt="home">Post to <b class="pchip" data-p="Instagram" onclick="ptToggle(this)"><i>📸</i>Instagram</b><b class="pchip" data-p="Facebook" onclick="ptToggle(this)"><i>👍</i>Facebook</b><b class="pchip" data-p="TikTok" onclick="ptToggle(this)"><i>🎵</i>TikTok</b><span class="ptnote">Tap to pick one or more. We remember your choice.</span></div>
         <div class="home-sec">💡 Ideas for today</div>
         <div class="idbox">
           <label>I SELL</label>
@@ -640,6 +656,7 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
           </div>
           <div class="stk-row" id="stkRow"><div class="stk sel">🌸</div><div class="stk">🌿</div><div class="stk">🌷</div><div class="stk">✿</div><div class="stk">🦋</div><div class="stk">🌼</div><div class="stk">🌱</div><div class="stk">🍃</div></div>
         </div>
+        <div class="ptbox" data-pt="finish">Post to <b class="pchip" data-p="Instagram" onclick="ptToggle(this)"><i>📸</i>Instagram</b><b class="pchip" data-p="Facebook" onclick="ptToggle(this)"><i>👍</i>Facebook</b><b class="pchip" data-p="TikTok" onclick="ptToggle(this)"><i>🎵</i>TikTok</b><span class="ptnote">Tap to pick one or more. We remember your choice.</span></div>
         <div class="cap-card">
           <div class="cap-label" style="display:flex;justify-content:space-between;align-items:center;">Your Caption <span class="written">✨ Written for you</span></div>
           <textarea class="cap-input">Handmade with love — come find us at booth #42 this weekend! 🌸 New spring pieces just arrived.</textarea>
@@ -1074,7 +1091,7 @@ const GQUICK = {
 let gQueue=[], gDone=[], gP="ig", gStep=0, gKnows={};
 function startShare(){
   const map={Instagram:"ig",Facebook:"fb",TikTok:"tt"};
-  gQueue=[...document.querySelectorAll('#s-create .pchip.on')].map(c=>map[c.textContent.trim()]).filter(Boolean);
+  gQueue=ptSel.map(p=>map[p]).filter(Boolean);
   if(!gQueue.length) gQueue=["ig"];
   gDone=[]; beginPlatform();
 }
@@ -1538,6 +1555,17 @@ function idGo(){
   document.getElementById('mkAsk').value = 'Make a ' + kind + ' ' + phrase;
   mkStart();
 }
+
+/* ═══ v16: Post to Instagram / Facebook / TikTok ═══ */
+let ptSel = (() => { try { const v = JSON.parse(localStorage.getItem('mtpApps')); if (Array.isArray(v) && v.length) return v; } catch (e) {} return ['Instagram']; })();
+function ptDraw(){ document.querySelectorAll('.ptbox .pchip').forEach(c => c.classList.toggle('on', ptSel.includes(c.dataset.p))); }
+function ptToggle(el){
+  const p = el.dataset.p, i = ptSel.indexOf(p);
+  if (i >= 0) { if (ptSel.length > 1) ptSel.splice(i, 1); } else ptSel.push(p);
+  ptSel = ['Instagram', 'Facebook', 'TikTok'].filter(x => ptSel.includes(x));
+  localStorage.setItem('mtpApps', JSON.stringify(ptSel)); ptDraw();
+}
+ptDraw();
 
 /* ═══ tester: real share handoff ═══ */
 let tFiles = [], tAway = false, tSample = null;
