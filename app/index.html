@@ -416,6 +416,25 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .ed-sub{font-size:11px;font-weight:900;color:#888;margin-top:12px;}
 #prevVid{width:100%;height:100%;object-fit:contain;background:#F2F1EE;display:none;}
 
+/* ═══ v13: Tell us what to make ═══ */
+.mk-box{background:white;padding:12px 14px 6px;}
+.mk-box label{display:block;font-size:12px;font-weight:900;color:#282828;margin-bottom:6px;}
+.mk-row{display:flex;gap:8px;align-items:flex-end;}
+.mk-row textarea{flex:1;border:2px solid #64C8C8;border-radius:12px;padding:9px 11px;font:700 13px "Nunito",sans-serif;color:#282828;resize:none;height:58px;box-sizing:border-box;}
+.mk-row button{border:none;border-radius:12px;background:#64C8C8;color:white;font:900 13px "Nunito",sans-serif;padding:0 14px;height:58px;cursor:pointer;box-shadow:0 4px 14px rgba(100,200,200,.35);}
+.mk-ideas{display:flex;gap:6px;overflow-x:auto;padding:8px 0 4px;}
+.mk-ideas button{flex:none;border:1.5px solid #e4e4e0;background:white;border-radius:16px;font:800 11px "Nunito",sans-serif;color:#282828;padding:6px 10px;cursor:pointer;}
+.mk-or{text-align:center;font-size:11px;font-weight:800;color:#aaa;padding:6px 0 8px;background:white;}
+.mk-sheet{position:absolute;inset:0;background:rgba(40,40,40,.45);display:none;align-items:flex-end;z-index:30;}
+.mk-sheet.on{display:flex;}
+.mk-card{background:white;width:100%;border-radius:22px 22px 0 0;padding:22px 18px 26px;text-align:center;}
+.mk-card .big{font-size:40px;}
+.mk-card h3{margin:6px 0 4px;font-size:19px;font-weight:900;color:#282828;}
+.mk-card p{margin:0 0 14px;font-size:13px;font-weight:700;color:#666;line-height:1.45;}
+.mk-card .go{width:100%;border:none;border-radius:14px;background:#64C8C8;color:white;font:900 16px "Nunito",sans-serif;padding:14px;cursor:pointer;}
+.mk-card .no{width:100%;border:none;background:none;color:#888;font:800 13px "Nunito",sans-serif;padding:10px;cursor:pointer;}
+#s-new{position:relative;}
+
 /* ═══ tester: real phone = full screen ═══ */
 @media (max-width:520px){
   html,body{height:100%;}
@@ -483,6 +502,11 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
     <div id="s-new" class="screen">
       <div class="ig-bar"><button class="x" onclick="switchTo('s-home')" aria-label="Close">✕</button><b id="newTitle">New post</b><button class="nx" id="newNext" disabled onclick="newNext()">Next</button></div>
       <div class="ig-tip"><span>📱</span><span>Add new photos with <b>+</b>, tap the ones you want, pick Post, Story or Reel below, then tap <b>Next</b>.</span></div>
+      <div class="mk-box"><label>✨ Tell us what to make</label>
+        <div class="mk-row"><textarea id="mkAsk" placeholder="e.g. Make a reel celebrating Christmas and introducing new items on the shelf at MSC"></textarea><button onclick="mkStart()">Make it ›</button></div>
+        <div class="mk-ideas"><button onclick="mkIdea(this)">Christmas reel with my new items at MSC</button><button onclick="mkIdea(this)">Holiday sale post</button><button onclick="mkIdea(this)">Story: find me at Market Street this weekend</button><button onclick="mkIdea(this)">New items just arrived</button></div></div>
+      <div class="mk-or">or pick photos yourself</div>
+      <div class="mk-sheet" id="mkSheet" onclick="if(event.target===this)mkCancel()"><div class="mk-card"><div class="big">📸</div><h3 id="mkH">Now upload your photos</h3><p id="mkP">Pick the photos for your reel. We'll make it for you.</p><button class="go" onclick="mkUpload()">Upload photos</button><button class="go" id="mkUse" style="background:white;color:#282828;border:2px solid #64C8C8;margin-top:8px" onclick="mkGo(mkPicked)"></button><button class="no" onclick="mkCancel()">Not now</button></div></div>
       <div class="ig-prev" id="newPrev" onclick="if(!nFiles.length)newOpen()"><img id="newImg" alt="Your photo"><button class="ig-del" id="newDel" onclick="event.stopPropagation();newRemove()">🗑 Remove</button><div class="empty" id="newEmpty"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></i>Tap to open your photos<span>Your gallery opens, just like in Instagram</span></div></div>
       <div class="ig-row"><b>My Photos</b><button class="ig-multi" id="newMulti" onclick="newToggleMulti()">❐ Select multiple</button></div>
       <div class="ig-grid" id="newGrid"></div>
@@ -494,7 +518,7 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
     <!-- ═══ v12: EDITOR (like Instagram's edit step) ═══ -->
     <div id="s-edit" class="screen">
       <div class="ig-bar"><button class="x" onclick="switchTo('s-new')" aria-label="Back">‹</button><b id="edTitle">New post</b><button class="nx" onclick="edNext()">Next</button></div>
-      <div class="ig-tip"><span>📱</span><span>Same as Instagram: add words and stickers, drag them where you want, then tap <b>Next</b>.</span></div>
+      <div class="ig-tip"><span>📱</span><span id="edTipT">Same as Instagram: add words and stickers, drag them where you want, then tap <b>Next</b>.</span></div>
       <div class="ed-stage"><canvas id="edCv" width="1080" height="1350"></canvas>
         <button class="ed-play" id="edPlay" onclick="edPlayReel()">▶ Play</button>
         <div class="ed-busy" id="edBusy"><span id="edBusyT">Making your reel…</span><div class="bar"><i id="edBar"></i></div><small>Keep this screen open</small></div></div>
@@ -1109,6 +1133,7 @@ document.getElementById('newPick').addEventListener('change', e => {
   if (add.length > 1) { nMulti = true; nSel = nFiles.map((_, k) => k); document.getElementById('newMulti').classList.add('on'); }
   else if (nMulti) nSel.push(nCur); else nSel = [nCur];
   e.target.value = ''; newDraw();
+  if (mkPending) mkGo(nFiles.slice(-add.length));
 });
 function newToggleMulti(){
   nMulti = !nMulti; document.getElementById('newMulti').classList.toggle('on', nMulti);
@@ -1163,7 +1188,7 @@ let edMode = 'post', edSlides = [], edK = 0, edSec = 3, edLookV = 'clean', edStk
 const edCv = document.getElementById('edCv'), edG = edCv.getContext('2d');
 const edLogo = new Image(); edLogo.src = document.querySelector('.home-hero img').src; document.getElementById('edLogoBtn').src = edLogo.src;
 function edStart(mode, files){
-  edMode = mode; edK = 0; edStk = []; edSelS = null; edOut = null; edPlaying = false;
+  edMode = mode; edK = 0; edStk = []; edCap = null; document.getElementById('edTipT').innerHTML = 'Same as Instagram: add words and stickers, drag them where you want, then tap <b>Next</b>.'; edSelS = null; edOut = null; edPlaying = false;
   edLook(mode === 'post' ? 'clean' : 'coll', true);
   edCv.width = 1080; edCv.height = mode === 'post' ? 1350 : 1920;
   document.getElementById('edTitle').textContent = {post:'New post', story:'New story', reel:'New reel'}[mode];
@@ -1349,7 +1374,8 @@ async function edNext(){
   const names = edSlides.map(s => s.name).filter(Boolean), msc = edStk.some(s => s.type === 'logo' || s.type === 'find');
   const head = edLookV === 'coll' ? (document.getElementById('edTop').value || 'New in my shop') : 'New in my shop';
   const cap = document.querySelector('#s-create2 textarea.cap-input');
-  if (cap) cap.value = head + ' ✨' + (names.length ? '\n' + names.join(' · ') : '') + (msc ? '\n📍 Find us at Market Street Creatives' : '') + '\n\n#MarketStreetCreatives #handmade #shopsmall';
+  if (cap && edCap) cap.value = edCap + (names.length ? '\n\n' + names.join(' · ') : '') + edTags;
+  else if (cap) cap.value = head + ' ✨' + (names.length ? '\n' + names.join(' · ') : '') + (msc ? '\n📍 Find us at Market Street Creatives' : '') + '\n\n#MarketStreetCreatives #handmade #shopsmall';
   switchTo('s-create2');
 }
 function finishMode(kind){
@@ -1360,6 +1386,65 @@ function finishMode(kind){
   scr.querySelector('.stepper').style.display = 'none';
   scr.querySelector('.tools-row').style.display = 'none';
   if (kind !== 'reel') { const v = document.getElementById('prevVid'); v.pause(); v.style.display = 'none'; }
+}
+
+/* ═══ v13: Tell us what to make (key words in this mockup; AI in the real app) ═══ */
+let mkPending = null, mkPicked = [], edCap = null, edTags = '';
+function mkIdea(b){ document.getElementById('mkAsk').value = b.textContent; }
+function mkRead(text){
+  const t = ' ' + text.toLowerCase() + ' ', has = (...w) => w.some(x => t.includes(x));
+  const kind = has('story') ? 'story' : has('reel', 'video') ? 'reel' : has(' post', 'photo') ? 'post' : 'reel';
+  const themes = [
+    { w: ['christmas', 'xmas', 'holiday', 'santa'], top: 'Merry Christmas', emo: ['🎄', '✨'], hello: 'Merry Christmas from my little shop! 🎄✨', tags: '#christmas #holidaygifts #christmasgifts' },
+    { w: ['valentine'], top: "Happy Valentine's Day", emo: ['❤️', '💕'], hello: "Happy Valentine's Day! ❤️", tags: '#valentinesday #valentinesgifts' },
+    { w: ['mother'], top: "Happy Mother's Day", emo: ['🌸', '💕'], hello: "Happy Mother's Day! 🌸", tags: '#mothersday #giftsformom' },
+    { w: ['halloween'], top: 'Happy Halloween', emo: ['🎃', '✨'], hello: 'Happy Halloween! 🎃', tags: '#halloween' },
+    { w: ['spring', 'easter'], top: 'Hello Spring', emo: ['🌸', '🌷'], hello: 'Spring is here! 🌸', tags: '#spring' },
+    { w: ['summer'], top: 'Hello Summer', emo: ['☀️', '✨'], hello: 'Summer is here! ☀️', tags: '#summer' },
+    { w: ['fall', 'autumn', 'thanksgiving'], top: 'Hello Fall', emo: ['🍂', '✨'], hello: 'Fall is here! 🍂', tags: '#fall' },
+  ];
+  const th = themes.find(x => has(...x.w)) || null;
+  const isNew = has('new', 'just arrived', 'shelf', 'launch', 'restock'), sale = has('sale', '% off', 'discount', 'deal'),
+        weekend = has('weekend', 'market day', 'today', 'come see', 'find me', 'find us'), msc = has('msc', 'market street', 'shelf', 'find me', 'find us', 'come see');
+  const top = th ? th.top : sale ? 'On Sale Now' : isNew ? 'New Arrivals' : weekend ? 'Market Day' : 'From My Shop';
+  const bottom = isNew && msc ? 'New on the shelf at Market Street Creatives' : msc ? 'Find me at Market Street Creatives' : 'Handmade with love';
+  const pill = sale ? ['pill-teal', 'ON SALE'] : isNew ? ['pill-teal', 'NEW ITEMS'] : weekend ? ['pill-peri', 'THIS WEEKEND'] : null;
+  const lines = [th ? th.hello : sale ? 'Sale time! 🏷️' : 'Hi friends! 👋'];
+  if (isNew) lines.push(msc ? 'New items just landed on the shelf at Market Street Creatives. Come see them in person!' : 'New items just arrived in my shop!');
+  if (sale) lines.push("Everything you see here is on sale for a limited time. Don't miss it!");
+  if (weekend && !isNew) lines.push("Come say hi at Market Street Creatives. I'd love to see you!");
+  if (msc) lines.push('📍 Find us at Market Street Creatives');
+  return { kind, top, bottom, pill, emo: th ? th.emo : ['✨'], msc, cap: lines.join('\n'),
+    tags: '\n\n#MarketStreetCreatives #handmade #shopsmall' + (th ? ' ' + th.tags : '') + (isNew ? ' #newarrivals' : '') + (sale ? ' #sale' : '') };
+}
+function mkStart(){
+  const text = document.getElementById('mkAsk').value.trim();
+  if (!text) { document.getElementById('mkAsk').focus(); return; }
+  mkPicked = nSel.map(k => nFiles[k]); mkPending = mkRead(text); newMode(mkPending.kind);
+  const use = document.getElementById('mkUse'); use.style.display = mkPicked.length ? '' : 'none';
+  use.textContent = 'Use the ' + (mkPicked.length === 1 ? 'photo' : mkPicked.length + ' photos') + ' I picked';
+  const word = { reel: 'reel', post: 'post', story: 'story' }[mkPending.kind];
+  document.getElementById('mkH').textContent = 'Now upload your photos';
+  document.getElementById('mkP').textContent = 'Pick the photos for your ' + word + '. We\'ll make it for you.';
+  document.getElementById('s-new').scrollTop = 0; document.getElementById('mkSheet').classList.add('on');
+}
+function mkUpload(){ document.getElementById('mkSheet').classList.remove('on'); newOpen(); }
+function mkCancel(){ mkPending = null; document.getElementById('mkSheet').classList.remove('on'); }
+function mkGo(files){
+  const p = mkPending; mkPending = null; if (!p || !files.length) return;
+  document.getElementById('mkSheet').classList.remove('on');
+  edStart(p.kind, files);
+  edLook('coll', true);
+  document.getElementById('edTop').value = p.top; document.getElementById('edBottom').value = p.bottom;
+  const tall = edCv.height > 1500;
+  edStk.push({ type: 'logo', text: '', x: 0.8, y: tall ? 0.075 : 0.89, s: 0.7, k: 0, all: true });
+  if (p.pill) edStk.push({ type: p.pill[0], text: p.pill[1], x: 0.3, y: tall ? 0.235 : 0.19, s: 0.8, k: 0, all: true });
+  edStk.push({ type: 'emoji', text: p.emo[0], x: 0.14, y: tall ? 0.075 : 0.07, s: 0.7, k: 0, all: true });
+  if (p.msc && tall) edStk.push({ type: 'find', text: '', x: 0.5, y: 0.935, s: 0.8, k: 0, all: true });
+  edCap = p.cap; edTags = p.tags; edSelS = null; edOut = null;
+  document.getElementById('edTipT').innerHTML = '✨ We made this from your words. Name your photos, add or move tags, then tap <b>Next</b>.';
+  edTab('words'); edDraw();
+  if (p.kind === 'reel') setTimeout(edPlayReel, 400);
 }
 
 /* ═══ tester: real share handoff ═══ */
