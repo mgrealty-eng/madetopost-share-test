@@ -371,25 +371,49 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .ig-modes button.on{background:white;color:#282828;}
 #s-new{background:white;}
 
-/* ═══ v11: Reel maker (like Instagram's reel editor) ═══ */
-#s-reelmake{background:white;}
-.rm-stage{background:#F5F5F3;display:flex;justify-content:center;padding:12px 0;position:relative;}
-.rm-stage canvas{height:min(46vh,380px);aspect-ratio:9/16;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);background:#F2F1EE;display:block;}
-.rm-strip{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px;background:white;}
-.rm-strip div{flex:none;width:48px;height:64px;border-radius:8px;overflow:hidden;background:#e4e4e0;border:2px solid transparent;cursor:pointer;position:relative;}
-.rm-strip div.on{border-color:#6478B4;}
-.rm-strip img{width:100%;height:100%;object-fit:cover;display:block;}
-.rm-strip span{position:absolute;left:3px;bottom:2px;color:white;font-size:10px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.6);}
-.rm-body{padding:6px 14px 90px;background:white;}
-.rm-f{margin-top:10px;}
-.rm-f label{display:block;font-size:11px;font-weight:900;color:#6478B4;margin-bottom:4px;}
-.rm-f input{width:100%;box-sizing:border-box;border:1.5px solid #e0ddf0;border-radius:10px;padding:9px 11px;font:700 14px "Nunito",sans-serif;color:#282828;background:#fff;}
-.rm-chips{display:flex;gap:6px;}
-.rm-busy{position:absolute;inset:0;background:rgba(245,245,243,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:20;font-weight:900;color:#282828;font-size:15px;text-align:center;}
-.rm-busy.on{display:flex;}
-.rm-busy .bar{width:70%;height:8px;border-radius:4px;background:#e4e4e0;overflow:hidden;}
-.rm-busy .bar i{display:block;height:100%;width:0;background:#6478B4;}
-.rm-busy small{font-size:11px;color:#888;font-weight:700;}
+/* ═══ v12: My Photos + editor ═══ */
+.ig-del{position:absolute;right:10px;bottom:10px;z-index:3;border:none;border-radius:14px;background:rgba(40,40,40,.7);color:white;font:800 11px "Nunito",sans-serif;padding:6px 10px;cursor:pointer;display:none;}
+#s-edit{background:white;}
+.ed-stage{background:#F5F5F3;display:flex;justify-content:center;padding:12px 0;position:relative;}
+.ed-stage canvas{max-width:86%;height:min(44vh,360px);border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);background:#F2F1EE;display:block;touch-action:none;}
+.ed-play{position:absolute;right:14px;bottom:18px;border:none;border-radius:16px;background:rgba(40,40,40,.8);color:white;font:900 12px "Nunito",sans-serif;padding:7px 12px;cursor:pointer;}
+.ed-busy{position:absolute;inset:0;background:rgba(245,245,243,.92);display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:20;font-weight:900;color:#282828;font-size:15px;text-align:center;}
+.ed-busy.on{display:flex;}
+.ed-busy .bar{width:70%;height:8px;border-radius:4px;background:#e4e4e0;overflow:hidden;}
+.ed-busy .bar i{display:block;height:100%;width:0;background:#64C8C8;}
+.ed-busy small{font-size:11px;color:#888;font-weight:700;}
+.ed-sel{display:none;gap:6px;justify-content:center;padding:8px 10px;background:#EBF9F8;flex-wrap:wrap;}
+.ed-sel.on{display:flex;}
+.ed-sel button{border:none;border-radius:14px;background:white;color:#282828;font:800 11px "Nunito",sans-serif;padding:6px 9px;cursor:pointer;}
+.ed-sel button.on{background:#64C8C8;color:white;}
+.ed-strip{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px;background:white;}
+.ed-strip div{flex:none;width:44px;height:56px;border-radius:8px;overflow:hidden;background:#e4e4e0;border:2px solid transparent;cursor:pointer;position:relative;}
+.ed-strip div.on{border-color:#64C8C8;}
+.ed-strip img{width:100%;height:100%;object-fit:cover;display:block;}
+.ed-strip span{position:absolute;left:3px;bottom:2px;color:white;font-size:10px;font-weight:900;text-shadow:0 1px 2px rgba(0,0,0,.6);}
+.ed-tabs{display:flex;gap:6px;padding:10px 14px 0;background:white;}
+.ed-tabs button{flex:1;border:none;border-radius:14px;background:#F5F5F3;color:#282828;font:800 12px "Nunito",sans-serif;padding:8px 4px;cursor:pointer;}
+.ed-tabs button.on{background:#64C8C8;color:white;}
+.ed-body{padding:4px 14px 90px;background:white;}
+.ed-pan{display:none;}
+.ed-pan.on{display:block;}
+.ed-f{margin-top:10px;}
+.ed-f label{display:block;font-size:11px;font-weight:900;color:#64C8C8;margin-bottom:4px;}
+.ed-f input{width:100%;box-sizing:border-box;border:1.5px solid #e4e4e0;border-radius:10px;padding:9px 11px;font:700 14px "Nunito",sans-serif;color:#282828;background:#fff;}
+.ed-note{font-size:11px;color:#888;font-weight:700;margin-top:8px;}
+.ed-looks{display:flex;gap:10px;margin-top:10px;}
+.ed-looks div{flex:none;width:84px;text-align:center;font-size:11px;font-weight:800;color:#282828;cursor:pointer;}
+.ed-looks canvas{width:84px;border-radius:8px;border:2px solid transparent;display:block;margin-bottom:4px;background:#e4e4e0;}
+.ed-looks div.on canvas{border-color:#64C8C8;}
+.ed-stk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.ed-stk button{border:1.5px solid #e4e4e0;border-radius:12px;background:white;padding:8px 6px;cursor:pointer;font:900 12px "Nunito",sans-serif;color:#282828;min-height:46px;display:flex;align-items:center;justify-content:center;gap:4px;}
+.ed-stk button img{max-width:100%;max-height:34px;}
+.ed-emo{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.ed-emo button{border:none;background:#F5F5F3;border-radius:10px;font-size:22px;width:42px;height:42px;cursor:pointer;}
+.ed-txt{display:flex;gap:6px;margin-top:10px;}
+.ed-txt input{flex:1;border:1.5px solid #e4e4e0;border-radius:10px;padding:9px 11px;font:700 14px "Nunito",sans-serif;}
+.ed-txt button{border:none;border-radius:10px;background:#64C8C8;color:white;font:900 13px "Nunito",sans-serif;padding:0 14px;cursor:pointer;}
+.ed-sub{font-size:11px;font-weight:900;color:#888;margin-top:12px;}
 #prevVid{width:100%;height:100%;object-fit:contain;background:#F2F1EE;display:none;}
 
 /* ═══ tester: real phone = full screen ═══ */
@@ -458,30 +482,49 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
     <!-- ═══ v10: NEW POST (like Instagram's + screen) ═══ -->
     <div id="s-new" class="screen">
       <div class="ig-bar"><button class="x" onclick="switchTo('s-home')" aria-label="Close">✕</button><b id="newTitle">New post</b><button class="nx" id="newNext" disabled onclick="newNext()">Next</button></div>
-      <div class="ig-tip"><span>📱</span><span>Same as Instagram: pick your photos, then tap <b>Next</b> at the top.</span></div>
-      <div class="ig-prev" id="newPrev" onclick="newOpen()"><img id="newImg" alt="Your photo"><div class="empty" id="newEmpty"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></i>Tap to open your photos<span>Your gallery opens, just like in Instagram</span></div></div>
-      <div class="ig-row"><b>Recents ⌄</b><button class="ig-multi" id="newMulti" onclick="newToggleMulti()">❐ Select multiple</button></div>
+      <div class="ig-tip"><span>📱</span><span>Add new photos with <b>+</b>, tap the ones you want, pick Post, Story or Reel below, then tap <b>Next</b>.</span></div>
+      <div class="ig-prev" id="newPrev" onclick="if(!nFiles.length)newOpen()"><img id="newImg" alt="Your photo"><button class="ig-del" id="newDel" onclick="event.stopPropagation();newRemove()">🗑 Remove</button><div class="empty" id="newEmpty"><i><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></i>Tap to open your photos<span>Your gallery opens, just like in Instagram</span></div></div>
+      <div class="ig-row"><b>My Photos</b><button class="ig-multi" id="newMulti" onclick="newToggleMulti()">❐ Select multiple</button></div>
       <div class="ig-grid" id="newGrid"></div>
       <input type="file" id="newPick" accept="image/*" multiple style="display:none">
-      <div class="ig-modes"><button class="on" data-m="post" onclick="newMode('post')">POST</button><button data-m="reel" onclick="newMode('reel')">REEL</button></div>
+      <div class="ig-modes"><button class="on" data-m="post" onclick="newMode('post')">POST</button><button data-m="story" onclick="newMode('story')">STORY</button><button data-m="reel" onclick="newMode('reel')">REEL</button></div>
     </div>
 
 
-    <!-- ═══ v11: REEL MAKER (like Instagram's reel editor) ═══ -->
-    <div id="s-reelmake" class="screen">
-      <div class="ig-bar"><button class="x" onclick="switchTo('s-new')" aria-label="Back">‹</button><b>New reel</b><button class="nx" style="color:#6478B4" onclick="reelNext()">Next</button></div>
-      <div class="ig-tip" style="background:#EEF0F8;color:#3d4a7a"><span>📱</span><span>Same as Instagram: your photos line up below. Tap <b>Next</b> when it looks right.</span></div>
-      <div class="rm-stage"><canvas id="rmCanvas" width="1080" height="1920"></canvas>
-        <div class="rm-busy" id="rmBusy">Making your reel…<div class="bar"><i id="rmBar"></i></div><small>Keep this screen open</small></div></div>
-      <div class="rm-strip" id="rmStrip"></div>
-      <div class="rm-body">
-        <div class="rm-f"><label>Name for this photo</label><input id="rmName" placeholder="e.g. Candy Cane Glitter" oninput="rmSetName(this.value)"></div>
-        <div class="rm-f"><label>Top line</label><input id="rmTop" value="Holiday Collection" oninput="rmDirty()"></div>
-        <div class="rm-f"><label>Bottom line</label><input id="rmBottom" value="From Our Hand To Yours" oninput="rmDirty()"></div>
-        <div class="rm-f"><label>Time on each photo</label><div class="rm-chips">
-          <div class="tone" onclick="rmSpeed(this,2)" style="cursor:pointer;">2 sec</div>
-          <div class="tone on" onclick="rmSpeed(this,3)" style="cursor:pointer;">3 sec</div>
-          <div class="tone" onclick="rmSpeed(this,4)" style="cursor:pointer;">4 sec</div></div></div>
+    <!-- ═══ v12: EDITOR (like Instagram's edit step) ═══ -->
+    <div id="s-edit" class="screen">
+      <div class="ig-bar"><button class="x" onclick="switchTo('s-new')" aria-label="Back">‹</button><b id="edTitle">New post</b><button class="nx" onclick="edNext()">Next</button></div>
+      <div class="ig-tip"><span>📱</span><span>Same as Instagram: add words and stickers, drag them where you want, then tap <b>Next</b>.</span></div>
+      <div class="ed-stage"><canvas id="edCv" width="1080" height="1350"></canvas>
+        <button class="ed-play" id="edPlay" onclick="edPlayReel()">▶ Play</button>
+        <div class="ed-busy" id="edBusy"><span id="edBusyT">Making your reel…</span><div class="bar"><i id="edBar"></i></div><small>Keep this screen open</small></div></div>
+      <div class="ed-sel" id="edSel"><button onclick="edSize(0.85)">− Smaller</button><button onclick="edSize(1.18)">+ Bigger</button><button id="edAll" onclick="edAllToggle()">Every photo</button><button onclick="edDel()">Remove</button></div>
+      <div class="ed-strip" id="edStrip"></div>
+      <div class="ed-tabs"><button class="on" data-p="looks" onclick="edTab('looks')">Looks</button><button data-p="words" onclick="edTab('words')">Words</button><button data-p="stk" onclick="edTab('stk')">Stickers</button><button data-p="time" id="edTimeTab" onclick="edTab('time')">Timing</button></div>
+      <div class="ed-body">
+        <div class="ed-pan on" id="pan-looks"><div class="ed-looks" id="edLooks">
+          <div data-l="clean" onclick="edLook('clean')"><canvas width="84" height="105"></canvas>Clean</div>
+          <div data-l="coll" onclick="edLook('coll')"><canvas width="84" height="105"></canvas>Collection</div></div>
+          <div class="ed-note">Collection puts your photo on a soft card with a title above and the name below.</div></div>
+        <div class="ed-pan" id="pan-words">
+          <div class="ed-f"><label>Name for this photo</label><input id="edName" placeholder="e.g. Candy Cane Glitter" oninput="edSetName(this.value)"></div>
+          <div class="ed-f" data-coll><label>Top line</label><input id="edTop" value="Holiday Collection" oninput="edChanged()"></div>
+          <div class="ed-f" data-coll><label>Bottom line</label><input id="edBottom" value="From Our Hand To Yours" oninput="edChanged()"></div>
+          <div class="ed-note">Want words somewhere else? Use <b>Aa Text</b> in Stickers.</div></div>
+        <div class="ed-pan" id="pan-stk">
+          <div class="ed-sub">MARKET STREET</div>
+          <div class="ed-stk"><button onclick="edAdd('logo','')"><img id="edLogoBtn" alt="Market Street Creatives logo"></button><button style="border-color:#64C8C8" onclick="edAdd('find','')">📍 Find us at Market Street Creatives</button></div>
+          <div class="ed-sub">TAGS</div>
+          <div class="ed-stk"><button style="background:#64C8C8;color:white;border-color:#64C8C8;border-radius:20px" onclick="edAdd('pill-teal','NEW ITEMS')">NEW ITEMS</button><button style="background:#282828;color:white;border-color:#282828;border-radius:20px" onclick="edAdd('pill-dark','HOT STUFF 🔥')">HOT STUFF 🔥</button><button style="background:#6478B4;color:white;border-color:#6478B4;border-radius:20px" onclick="edAdd('pill-peri','JUST DROPPED')">JUST DROPPED</button><button style="background:#64C8C8;color:white;border-color:#64C8C8;border-radius:20px" onclick="edAdd('pill-teal','ON SALE')">ON SALE</button><button style="background:white;color:#282828;border-color:#64C8C8;border-radius:20px" onclick="edAdd('pill-white','LIMITED EDITION')">LIMITED EDITION</button><button style="background:#6478B4;color:white;border-color:#6478B4;border-radius:20px" onclick="edAdd('pill-peri','HANDMADE ✋')">HANDMADE ✋</button><button style="background:white;color:#282828;border-color:#64C8C8;border-radius:20px" onclick="edAdd('pill-white','GIFT READY 🎁')">GIFT READY 🎁</button><button style="background:#282828;color:white;border-color:#282828;border-radius:20px" onclick="edAdd('pill-dark','SHOP SMALL')">SHOP SMALL</button></div>
+          <div class="ed-sub">EMOJI</div>
+          <div class="ed-emo"><button onclick="edAdd('emoji','🔥')">🔥</button><button onclick="edAdd('emoji','✨')">✨</button><button onclick="edAdd('emoji','🎄')">🎄</button><button onclick="edAdd('emoji','❤️')">❤️</button><button onclick="edAdd('emoji','⭐')">⭐</button><button onclick="edAdd('emoji','🎁')">🎁</button><button onclick="edAdd('emoji','💅')">💅</button><button onclick="edAdd('emoji','🌸')">🌸</button><button onclick="edAdd('emoji','🛍️')">🛍️</button><button onclick="edAdd('emoji','👋')">👋</button><button onclick="edAdd('emoji','🎉')">🎉</button><button onclick="edAdd('emoji','💕')">💕</button></div>
+          <div class="ed-sub">Aa TEXT</div>
+          <div class="ed-txt"><input id="edTxt" placeholder="Type your words" maxlength="40"><button onclick="edAddText()">Add</button></div>
+          <div class="ed-note">Tap a sticker to add it. Drag it to move it. Tap it for bigger, smaller or remove.</div></div>
+        <div class="ed-pan" id="pan-time"><div class="ed-f"><label>Time on each photo</label><div style="display:flex;gap:6px">
+          <div class="tone ed-sec" onclick="edSpeed(this,2)" style="cursor:pointer;">2 sec</div>
+          <div class="tone ed-sec on" onclick="edSpeed(this,3)" style="cursor:pointer;">3 sec</div>
+          <div class="tone ed-sec" onclick="edSpeed(this,4)" style="cursor:pointer;">4 sec</div></div></div></div>
       </div>
     </div>
 
@@ -901,7 +944,7 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 <p class="hint">Tap nav tabs · Upload buttons are live · Try the Profile modals</p>
 
 <script>
-const screenMap={'s-reelmake':'nb-create','s-new':'nb-create','s-home':'nb-home','s-create':'nb-create','s-create2':'nb-create','s-reel':'nb-create','s-templates':'nb-templates','s-posts':'nb-posts','s-profile':'nb-profile'};
+const screenMap={'s-edit':'nb-create','s-new':'nb-create','s-home':'nb-home','s-create':'nb-create','s-create2':'nb-create','s-reel':'nb-create','s-templates':'nb-templates','s-posts':'nb-posts','s-profile':'nb-profile'};
 function switchTo(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.nb').forEach(b=>b.classList.remove('active'));
@@ -1055,13 +1098,13 @@ function newStart(m){ nSel = []; nMulti = false; document.getElementById('newMul
 function newMode(m){
   nModeV = m;
   document.querySelectorAll('.ig-modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
-  document.getElementById('newTitle').textContent = m === 'reel' ? 'New reel' : 'New post';
-  if (m === 'reel' && nFiles.length > 1 && !nMulti) newToggleMulti();
+  document.getElementById('newTitle').textContent = {post:'New post', story:'New story', reel:'New reel'}[m];
+  if (m !== 'post' && nFiles.length > 1 && !nMulti) newToggleMulti();
 }
 function newOpen(){ document.getElementById('newPick').click(); }
 document.getElementById('newPick').addEventListener('change', e => {
   const add = [...e.target.files]; if (!add.length) return;
-  add.forEach(f => { nFiles.push(f); nUrls.push(URL.createObjectURL(f)); });
+  add.forEach(f => { nFiles.push(f); nUrls.push(URL.createObjectURL(f)); mpSave(f); });
   nCur = nFiles.length - add.length;
   if (add.length > 1) { nMulti = true; nSel = nFiles.map((_, k) => k); document.getElementById('newMulti').classList.add('on'); }
   else if (nMulti) nSel.push(nCur); else nSel = [nCur];
@@ -1085,9 +1128,10 @@ function newDraw(){
     img.style.display = 'block'; empty.style.display = 'none';
     img.onerror = () => { img.style.display = 'none'; empty.style.display = 'flex'; empty.innerHTML = '<i style="background:#E1F5EE;color:#085041;font-size:28px;font-weight:900">✓</i>Photo added<span>It can\'t be previewed here, but it will be posted</span>'; };
     img.src = nUrls[nCur];
-  }
+  } else { img.style.display = 'none'; empty.style.display = 'flex'; }
+  document.getElementById('newDel').style.display = nFiles.length ? 'block' : 'none';
   const g = document.getElementById('newGrid');
-  g.innerHTML = '<div class="open" onclick="newOpen()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#085041" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Gallery</div>' +
+  g.innerHTML = '<div class="open" onclick="newOpen()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#085041" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add new</div>' +
     nUrls.map((u, k) => {
       const n = nSel.indexOf(k);
       return `<div class="${k === nCur ? 'cur' : ''}" onclick="newTap(${k})"><img src="${u}" alt="" onerror="const p=this.parentNode;this.remove();p.classList.add('ok');p.insertAdjacentText('afterbegin','✓')">${nMulti ? `<span class="num ${n >= 0 ? 'on' : ''}">${n >= 0 ? n + 1 : ''}</span>` : ''}</div>`;
@@ -1096,117 +1140,226 @@ function newDraw(){
 }
 function newNext(){
   if (!nSel.length) return;
-  const picked = nSel.map(k => nFiles[k]);
-  if (nModeV === 'reel') {
-    reelStart(picked); return;
-  }
-  finishMode(false); multiPreview({ files: picked });
-  switchTo('s-create');
+  edStart(nModeV, nSel.map(k => nFiles[k]));
 }
 newDraw();
 
-/* ═══ v11: Reel maker ═══ */
-let rmSlides = [], rmCur = 0, rmSec = 3, rmT0 = performance.now(), rmRec = false, reelFile = null;
-const rmCv = document.getElementById('rmCanvas'), rmG = rmCv.getContext('2d');
-function reelStart(files){
-  rmSlides = files.filter(f => (f.type || 'image/').startsWith('image/')).map(f => {
+/* ═══ v12: My Photos saved on this phone (IndexedDB) ═══ */
+let mpDB = null;
+function mpOpen(){ return new Promise(res => { try { const r = indexedDB.open('madetopost', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id', autoIncrement: true });
+  r.onsuccess = () => { mpDB = r.result; res(); }; r.onerror = () => res(); } catch (e) { res(); } }); }
+function mpSave(f){ if (!mpDB) return; try { const tx = mpDB.transaction('photos', 'readwrite'); const q = tx.objectStore('photos').add({ blob: f, name: f.name, type: f.type }); q.onsuccess = () => { f._id = q.result; }; } catch (e) {} }
+function mpDelete(f){ if (!mpDB || f._id == null) return; try { mpDB.transaction('photos', 'readwrite').objectStore('photos').delete(f._id); } catch (e) {} }
+mpOpen().then(() => { if (!mpDB) return; const q = mpDB.transaction('photos').objectStore('photos').getAll();
+  q.onsuccess = () => { q.result.forEach(r => { const f = new File([r.blob], r.name || 'photo.jpg', { type: r.type || r.blob.type }); f._id = r.id; nFiles.push(f); nUrls.push(URL.createObjectURL(f)); }); nCur = 0; newDraw(); }; });
+function newRemove(){
+  if (!nFiles.length) return; mpDelete(nFiles[nCur]); nFiles.splice(nCur, 1); nUrls.splice(nCur, 1);
+  nSel = nSel.filter(k => k !== nCur).map(k => k > nCur ? k - 1 : k); nCur = Math.max(0, Math.min(nCur, nFiles.length - 1)); newDraw();
+}
+
+/* ═══ v12: Editor ═══ */
+let edMode = 'post', edSlides = [], edK = 0, edSec = 3, edLookV = 'clean', edStk = [], edSelS = null, edPlaying = false, edOut = null, edRec = false;
+const edCv = document.getElementById('edCv'), edG = edCv.getContext('2d');
+const edLogo = new Image(); edLogo.src = document.querySelector('.home-hero img').src; document.getElementById('edLogoBtn').src = edLogo.src;
+function edStart(mode, files){
+  edMode = mode; edK = 0; edStk = []; edSelS = null; edOut = null; edPlaying = false;
+  edLook(mode === 'post' ? 'clean' : 'coll', true);
+  edCv.width = 1080; edCv.height = mode === 'post' ? 1350 : 1920;
+  document.getElementById('edTitle').textContent = {post:'New post', story:'New story', reel:'New reel'}[mode];
+  document.getElementById('edTimeTab').style.display = mode === 'reel' ? '' : 'none';
+  document.getElementById('edPlay').style.display = mode === 'reel' ? '' : 'none';
+  edSlides = files.filter(f => (f.type || 'image/').startsWith('image/')).map(f => {
     const sl = { file: f, url: URL.createObjectURL(f), img: null, name: '' };
-    const im = new Image(); im.onload = () => { sl.img = im; }; im.onerror = () => { rmSlides = rmSlides.filter(x => x !== sl); rmCur = 0; rmDrawStrip(); }; im.src = sl.url; return sl;
+    const im = new Image(); im.onload = () => { sl.img = im; edDraw(); }; im.onerror = () => { edSlides = edSlides.filter(x => x !== sl); edK = 0; edDraw(); }; im.src = sl.url; return sl;
   });
-  rmCur = 0; rmT0 = performance.now(); rmDrawStrip(); switchTo('s-reelmake');
+  edTab('looks'); switchTo('s-edit'); edDraw();
 }
-function rmDrawStrip(){
-  document.getElementById('rmStrip').innerHTML = rmSlides.map((sl, k) =>
-    `<div class="${k === rmCur ? 'on' : ''}" onclick="rmPick(${k})"><img src="${sl.url}" alt="" onerror="this.remove()"><span>${k + 1}</span></div>`).join('');
-  const n = document.getElementById('rmName'); n.value = rmSlides[rmCur] ? rmSlides[rmCur].name : '';
+function edTab(p){
+  document.querySelectorAll('.ed-tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('.ed-pan').forEach(x => x.classList.toggle('on', x.id === 'pan-' + p));
+  if (p === 'looks') edThumbs();
 }
-function rmPick(k){ rmCur = k; rmT0 = performance.now() - k * rmSec * 1000; rmDrawStrip(); }
-function rmSetName(v){ if (rmSlides[rmCur]) rmSlides[rmCur].name = v; rmDirty(); }
-function rmDirty(){ reelFile = null; }
-function rmSpeed(el, sec){ document.querySelectorAll('#s-reelmake .tone').forEach(t => t.classList.toggle('on', t === el)); rmSec = sec; rmT0 = performance.now(); rmDirty(); }
-function rmSpaced(text, x, y, sp){
-  const g = rmG; const chars = [...text]; let w = 0;
-  chars.forEach(c => w += g.measureText(c).width + sp); w -= sp;
+function edLook(l, quiet){
+  edLookV = l; document.querySelectorAll('#edLooks div').forEach(d => d.classList.toggle('on', d.dataset.l === l));
+  document.querySelectorAll('[data-coll]').forEach(d => d.style.display = l === 'coll' ? '' : 'none');
+  if (!quiet) edChanged();
+}
+function edChanged(){ edOut = null; edDraw(); }
+function edSetName(v){ if (edSlides[edK]) edSlides[edK].name = v; edChanged(); }
+function edSpeed(el, sec){ document.querySelectorAll('.ed-sec').forEach(t => t.classList.toggle('on', t === el)); edSec = sec; edChanged(); }
+function edPick(k){ edK = k; edSelS = null; edDraw(); }
+function edDraw(){
+  if (edRec || edPlaying) return;
+  edFrame(edG, edCv.width, edCv.height, edK, 0, true, true); edUI();
+}
+function edUI(){
+  document.getElementById('edStrip').style.display = edSlides.length > 1 ? '' : 'none';
+  document.getElementById('edStrip').innerHTML = edSlides.map((sl, k) => `<div class="${k === edK ? 'on' : ''}" onclick="edPick(${k})"><img src="${sl.url}" alt="" onerror="this.remove()"><span>${k + 1}</span></div>`).join('');
+  const n = document.getElementById('edName'); if (document.activeElement !== n) n.value = edSlides[edK] ? edSlides[edK].name : '';
+  document.getElementById('edSel').classList.toggle('on', !!edSelS);
+  if (edSelS) document.getElementById('edAll').classList.toggle('on', !!edSelS.all);
+}
+function edThumbs(){
+  const off = document.createElement('canvas'); off.width = 1080; off.height = edCv.height; const og = off.getContext('2d'); const keep = edLookV;
+  document.querySelectorAll('#edLooks div').forEach(d => { edLookV = d.dataset.l; edFrame(og, 1080, off.height, edK, 0, true, false);
+    const c = d.querySelector('canvas'); c.height = Math.round(84 * off.height / 1080); c.getContext('2d').drawImage(off, 0, 0, 84, c.height); });
+  edLookV = keep;
+}
+function edSpaced(g, text, x, y, sp){
+  const chars = [...text]; let w = 0; chars.forEach(c => w += g.measureText(c).width + sp); w -= sp;
   let cx = x - w / 2; const a = g.textAlign; g.textAlign = 'left';
   chars.forEach(c => { g.fillText(c, cx, y); cx += g.measureText(c).width + sp; }); g.textAlign = a;
 }
-function rmFrame(t){            // t = seconds since the reel began
-  const g = rmG, W = 1080, H = 1920, n = Math.max(rmSlides.length, 1);
-  const k = Math.min(Math.floor(t / rmSec), n - 1), lt = t - k * rmSec, sl = rmSlides[k];
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#F4F3F0'); bg.addColorStop(1, '#ECEBE7');
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  const fade = Math.min(1, lt / 0.5) * Math.min(1, (rmSec - lt) / 0.4 + (k === n - 1 ? 1 : 0));
-  g.textAlign = 'center'; g.fillStyle = '#3E4A45';
-  g.font = '600 38px "Helvetica Neue", Arial, sans-serif';
-  rmSpaced((document.getElementById('rmTop').value || '').toUpperCase(), W / 2, 250, 9);
-  g.globalAlpha = Math.max(0, fade);
-  const S = 1000, x0 = 40, y0 = 400, z = 1 + 0.05 * (lt / rmSec);
-  g.save(); g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 40; g.shadowOffsetY = 14;
-  g.fillStyle = '#fff'; g.fillRect(x0, y0, S, S); g.restore();
-  g.save(); g.beginPath(); g.rect(x0, y0, S, S); g.clip();
-  if (sl && sl.img) {
-    const im = sl.img, r = Math.max(S / im.width, S / im.height) * z, w = im.width * r, h = im.height * r;
-    g.drawImage(im, x0 + (S - w) / 2, y0 + (S - h) / 2, w, h);
-  } else { g.fillStyle = '#e4e4e0'; g.fillRect(x0, y0, S, S); g.fillStyle = '#888'; g.font = '800 48px Nunito, sans-serif'; g.fillText(sl ? 'Your photo' : 'Pick photos first', W / 2, y0 + S / 2); }
-  g.restore();
-  g.fillStyle = '#3E4A45'; g.font = '500 62px "Helvetica Neue", Arial, sans-serif';
-  rmSpaced(((sl && sl.name) || '').toUpperCase(), W / 2, 1560, 10);
-  g.globalAlpha = 1; g.fillStyle = '#6b6b6b'; g.font = 'italic 54px Georgia, "Times New Roman", serif';
-  g.fillText(document.getElementById('rmBottom').value || '', W / 2, 1650);
+function edCover(g, im, x, y, w, h, z){
+  const r = Math.max(w / im.width, h / im.height) * z, iw = im.width * r, ih = im.height * r;
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); g.restore();
 }
-(function rmLoop(){
-  if (!rmRec && document.getElementById('s-reelmake').classList.contains('active')) {
-    const total = Math.max(rmSlides.length, 1) * rmSec, t = ((performance.now() - rmT0) / 1000) % total;
-    const k = Math.min(Math.floor(t / rmSec), rmSlides.length - 1);
-    if (k !== rmCur && document.activeElement.id !== 'rmName') { rmCur = k; rmDrawStrip(); }
-    rmFrame(t);
+function edRound(g, x, y, w, h, r){ g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+// one slide: k = which photo, lt = seconds into it, still = no motion, sel = show the picked sticker's outline
+function edFrame(g, W, H, k, lt, still, sel){
+  const sl = edSlides[k], n = edSlides.length, tall = H > 1500;
+  const fade = still ? 1 : Math.min(1, lt / 0.5) * Math.min(1, (edSec - lt) / 0.4 + (k === n - 1 ? 1 : 0));
+  const z = still ? 1 : 1 + 0.05 * (lt / edSec);
+  g.globalAlpha = 1; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  if (edLookV === 'coll') {
+    const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#F4F3F0'); bg.addColorStop(1, '#ECEBE7'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const L = tall ? { top: 250, S: 1000, y: 400, name: 1560, bot: 1650 } : { top: 110, S: 860, y: 170, name: 1155, bot: 1240 };
+    const x0 = (W - L.S) / 2;
+    g.fillStyle = '#3E4A45'; g.font = '600 ' + (tall ? 38 : 34) + 'px "Helvetica Neue", Arial, sans-serif';
+    edSpaced(g, (document.getElementById('edTop').value || '').toUpperCase(), W / 2, L.top, 9);
+    g.globalAlpha = Math.max(0, fade);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 40; g.shadowOffsetY = 14; g.fillStyle = '#fff'; g.fillRect(x0, L.y, L.S, L.S); g.restore();
+    if (sl && sl.img) edCover(g, sl.img, x0, L.y, L.S, L.S, z); else { g.fillStyle = '#e4e4e0'; g.fillRect(x0, L.y, L.S, L.S); }
+    g.fillStyle = '#3E4A45'; g.font = '500 ' + (tall ? 62 : 52) + 'px "Helvetica Neue", Arial, sans-serif';
+    edSpaced(g, ((sl && sl.name) || '').toUpperCase(), W / 2, L.name, 10);
+    g.globalAlpha = 1; g.fillStyle = '#6b6b6b'; g.font = 'italic ' + (tall ? 54 : 46) + 'px Georgia, "Times New Roman", serif';
+    g.fillText(document.getElementById('edBottom').value || '', W / 2, L.bot);
+  } else {
+    g.fillStyle = '#F5F5F3'; g.fillRect(0, 0, W, H);
+    g.globalAlpha = Math.max(0, fade);
+    if (sl && sl.img) edCover(g, sl.img, 0, 0, W, H, z); else { g.fillStyle = '#e4e4e0'; g.fillRect(0, 0, W, H); }
+    if (sl && sl.name) {
+      g.font = '900 56px Nunito, sans-serif'; const tw = g.measureText(sl.name).width + 70, by = H - (tall ? 330 : 170);
+      g.fillStyle = 'rgba(255,255,255,.92)'; edRound(g, (W - tw) / 2, by - 66, tw, 96, 48); g.fill();
+      g.fillStyle = '#282828'; g.fillText(sl.name, W / 2, by);
+    }
+    g.globalAlpha = 1;
   }
-  requestAnimationFrame(rmLoop);
+  edStk.filter(st => st.all || st.k === k).forEach(st => edSticker(g, W, H, st, sel && st === edSelS));
+}
+function edSticker(g, W, H, st, picked){
+  const cx = st.x * W, cy = st.y * H, sc = st.s; let w, h;
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (st.type === 'logo') {
+    w = 440 * sc; h = w * (edLogo.naturalHeight || 321) / (edLogo.naturalWidth || 655) + 30 * sc;
+    g.shadowColor = 'rgba(0,0,0,.15)'; g.shadowBlur = 20; g.fillStyle = '#fafafa'; edRound(g, cx - w / 2, cy - h / 2, w, h, 22 * sc); g.fill(); g.shadowBlur = 0;
+    if (edLogo.complete && edLogo.naturalWidth) g.drawImage(edLogo, cx - w / 2 + 10 * sc, cy - h / 2 + 15 * sc, w - 20 * sc, h - 30 * sc);
+  } else if (st.type === 'find') {
+    g.font = '800 ' + 34 * sc + 'px Nunito, sans-serif'; const a = '📍 Find us at';
+    g.font = '900 ' + 50 * sc + 'px Nunito, sans-serif'; const bw = g.measureText('Market Street Creatives').width;
+    w = bw + 80 * sc; h = 150 * sc;
+    g.shadowColor = 'rgba(0,0,0,.15)'; g.shadowBlur = 20; g.fillStyle = 'white'; edRound(g, cx - w / 2, cy - h / 2, w, h, 30 * sc); g.fill(); g.shadowBlur = 0;
+    g.lineWidth = 6 * sc; g.strokeStyle = '#64C8C8'; g.stroke();
+    g.fillStyle = '#6478B4'; g.font = '800 ' + 34 * sc + 'px Nunito, sans-serif'; g.fillText(a, cx, cy - 30 * sc);
+    g.fillStyle = '#282828'; g.font = '900 ' + 50 * sc + 'px Nunito, sans-serif'; g.fillText('Market Street Creatives', cx, cy + 25 * sc);
+  } else if (st.type === 'emoji') {
+    g.font = 150 * sc + 'px sans-serif'; w = h = 170 * sc; g.fillText(st.text, cx, cy + 8 * sc);
+  } else {
+    const col = { 'pill-teal': ['#64C8C8', 'white'], 'pill-dark': ['#282828', 'white'], 'pill-peri': ['#6478B4', 'white'], 'pill-white': ['white', '#282828'], text: ['white', '#282828'] }[st.type];
+    g.font = '900 ' + 58 * sc + 'px Nunito, sans-serif'; w = g.measureText(st.text).width + 80 * sc; h = 110 * sc;
+    g.shadowColor = 'rgba(0,0,0,.18)'; g.shadowBlur = 18; g.fillStyle = col[0]; edRound(g, cx - w / 2, cy - h / 2, w, h, st.type === 'text' ? 22 * sc : h / 2); g.fill(); g.shadowBlur = 0;
+    if (st.type === 'pill-white') { g.lineWidth = 6 * sc; g.strokeStyle = '#64C8C8'; g.stroke(); }
+    g.fillStyle = col[1]; g.fillText(st.text, cx, cy + 4 * sc);
+  }
+  st._b = [cx - w / 2, cy - h / 2, w, h];
+  if (picked) { g.setLineDash([18, 12]); g.lineWidth = 5; g.strokeStyle = '#64C8C8'; g.strokeRect(cx - w / 2 - 12, cy - h / 2 - 12, w + 24, h + 24); }
+  g.restore();
+}
+function edAdd(type, text){
+  const tall = edCv.height > 1500;
+  const pos = type === 'logo' ? { x: 0.8, y: tall ? 0.075 : 0.89, s: 0.7 } : type === 'find' ? { x: 0.5, y: tall ? 0.935 : 0.12, s: 0.8 } : { x: 0.5, y: 0.3 + 0.08 * (edStk.length % 5), s: 1 };
+  const st = { type, text, x: pos.x, y: pos.y, s: pos.s, k: edK, all: type === 'logo' || type === 'find' };
+  edStk.push(st); edSelS = st; edChanged();
+}
+function edAddText(){ const i = document.getElementById('edTxt'); if (!i.value.trim()) return; edAdd('text', i.value.trim()); i.value = ''; }
+function edSize(f){ if (edSelS) { edSelS.s = Math.max(0.35, Math.min(3, edSelS.s * f)); edChanged(); } }
+function edAllToggle(){ if (edSelS) { edSelS.all = !edSelS.all; edSelS.k = edK; edChanged(); } }
+function edDel(){ edStk = edStk.filter(x => x !== edSelS); edSelS = null; edChanged(); }
+(function edDrag(){
+  let drag = null;
+  const pt = e => { const r = edCv.getBoundingClientRect(); return [(e.clientX - r.left) * edCv.width / r.width, (e.clientY - r.top) * edCv.height / r.height]; };
+  edCv.addEventListener('pointerdown', e => {
+    if (edPlaying || edRec) return; const [x, y] = pt(e);
+    const hit = edStk.filter(st => (st.all || st.k === edK) && st._b).reverse().find(st => x >= st._b[0] && x <= st._b[0] + st._b[2] && y >= st._b[1] && y <= st._b[1] + st._b[3]);
+    edSelS = hit || null; if (hit) { drag = { st: hit, dx: hit.x * edCv.width - x, dy: hit.y * edCv.height - y }; try { edCv.setPointerCapture(e.pointerId); } catch (er) {} }
+    edDraw();
+  });
+  edCv.addEventListener('pointermove', e => { if (!drag) return; const [x, y] = pt(e);
+    drag.st.x = Math.max(0, Math.min(1, (x + drag.dx) / edCv.width)); drag.st.y = Math.max(0, Math.min(1, (y + drag.dy) / edCv.height)); edOut = null; edDraw(); });
+  const up = () => { drag = null; }; edCv.addEventListener('pointerup', up); edCv.addEventListener('pointercancel', up);
 })();
-function rmType(){
+function edRun(onFrame){   // plays the reel once, in real time; onFrame(t, total)
+  const total = Math.max(edSlides.length, 1) * edSec, t0 = performance.now();
+  return new Promise(res => { (function tick(){
+    const t = (performance.now() - t0) / 1000;
+    if (t >= total) { res(total); return; }
+    const k = Math.min(Math.floor(t / edSec), edSlides.length - 1);
+    edFrame(edG, edCv.width, edCv.height, k, t - k * edSec, false, false); onFrame && onFrame(t, total); requestAnimationFrame(tick); })(); });
+}
+async function edPlayReel(){ if (edPlaying || edRec) return; edPlaying = true; edSelS = null; await edRun(); edPlaying = false; edDraw(); }
+function edType(){
   const list = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm'];
   return window.MediaRecorder ? list.find(m => MediaRecorder.isTypeSupported(m)) : null;
 }
-async function rmRecord(){
-  const type = rmType(); if (!type || !rmCv.captureStream) return null;
-  const stream = rmCv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6e6 });
-  const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
-  const total = Math.max(rmSlides.length, 1) * rmSec, bar = document.getElementById('rmBar');
-  rmRec = true; document.getElementById('rmBusy').classList.add('on');
-  const done = new Promise(r => rec.onstop = r);
-  rmFrame(0); rec.start(500); const t0 = performance.now();
-  await new Promise(res => { (function tick(){
-    const t = (performance.now() - t0) / 1000;
-    if (t >= total) { rmFrame(total - 0.01); res(); return; }
-    rmFrame(t); bar.style.width = Math.round(100 * t / total) + '%'; requestAnimationFrame(tick); })(); });
-  await new Promise(r => { const e = performance.now() + 700; (function hold(){ rmFrame(total - 0.01); performance.now() < e ? requestAnimationFrame(hold) : r(); })(); });
-  rec.stop(); await done; stream.getTracks().forEach(t => t.stop());
-  rmRec = false; document.getElementById('rmBusy').classList.remove('on'); bar.style.width = '0';
-  const ext = type.includes('mp4') ? 'mp4' : 'webm';
-  return new File([new Blob(parts, { type: type.split(';')[0] })], 'my-reel.' + ext, { type: type.split(';')[0] });
+function edBusy(on, text){ document.getElementById('edBusy').classList.toggle('on', on); if (text) document.getElementById('edBusyT').textContent = text; if (!on) document.getElementById('edBar').style.width = '0'; }
+async function edMakeVideo(){
+  const type = edType(); if (!type || !edCv.captureStream) return null;
+  edRec = true; edSelS = null; edBusy(true, 'Making your reel…');
+  const stream = edCv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6e6 });
+  const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data); const done = new Promise(r => rec.onstop = r);
+  edFrame(edG, edCv.width, edCv.height, 0, 0, false, false); rec.start(500);
+  const bar = document.getElementById('edBar'); await edRun((t, total) => bar.style.width = Math.round(100 * t / total) + '%');
+  const last = edSlides.length - 1;
+  await new Promise(r => { const e = performance.now() + 700; (function hold(){ edFrame(edG, edCv.width, edCv.height, last, edSec - 0.01, false, false); performance.now() < e ? requestAnimationFrame(hold) : r(); })(); });
+  rec.stop(); await done; stream.getTracks().forEach(t => t.stop()); edRec = false; edBusy(false); edDraw();
+  const mt = type.split(';')[0]; return [new File([new Blob(parts, { type: mt })], 'my-reel.' + (mt.includes('mp4') ? 'mp4' : 'webm'), { type: mt })];
 }
-async function reelNext(){
-  if (!rmSlides.length) { switchTo('s-new'); return; }
-  if (!reelFile) reelFile = await rmRecord();
-  finishMode(true);
+async function edMakeImages(){
+  edBusy(true, edMode === 'story' ? 'Making your story…' : 'Making your post…'); const out = [];
+  const c = document.createElement('canvas'); c.width = edCv.width; c.height = edCv.height; const g = c.getContext('2d');
+  for (let k = 0; k < edSlides.length; k++) {
+    edFrame(g, c.width, c.height, k, 0, true, false); document.getElementById('edBar').style.width = Math.round(100 * (k + 1) / edSlides.length) + '%';
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+    out.push(new File([b], 'madetopost-' + edMode + '-' + (k + 1) + '.jpg', { type: 'image/jpeg' }));
+  }
+  edBusy(false); return out;
+}
+async function edNext(){
+  if (!edSlides.length) { switchTo('s-new'); return; }
+  if (!edOut) edOut = edMode === 'reel' ? await edMakeVideo() : await edMakeImages();
+  finishMode(edMode);
   const v = document.getElementById('prevVid'), img = document.getElementById('prevImg'), ph = document.getElementById('pzPh');
-  if (reelFile) { v.src = URL.createObjectURL(reelFile); v.style.display = 'block'; img.style.display = 'none'; ph.style.display = 'none'; v.play().catch(() => {}); }
-  else { img.style.display = 'none'; v.style.display = 'none'; ph.style.display = ''; ph.querySelector('.ps-t').textContent = '✓ Reel ready'; }
-  const th = document.getElementById('thumbs'); th.innerHTML = '';
-  try { tFiles = reelFile ? [reelFile] : rmSlides.map(s => s.file); } catch (e) {}
-  const names = rmSlides.map(s => s.name).filter(Boolean);
+  if (edMode === 'reel') {
+    document.getElementById('thumbs').innerHTML = '';
+    if (edOut) { v.src = URL.createObjectURL(edOut[0]); v.style.display = 'block'; img.style.display = 'none'; ph.style.display = 'none'; v.play().catch(() => {}); }
+    else { v.style.display = 'none'; img.style.display = 'none'; ph.style.display = ''; ph.querySelector('.ps-t').textContent = 'This phone can\'t make videos here'; }
+  } else multiPreview({ files: edOut });
+  try { tFiles = edOut ? edOut.slice() : []; } catch (e) {}
+  const names = edSlides.map(s => s.name).filter(Boolean), msc = edStk.some(s => s.type === 'logo' || s.type === 'find');
+  const head = edLookV === 'coll' ? (document.getElementById('edTop').value || 'New in my shop') : 'New in my shop';
   const cap = document.querySelector('#s-create2 textarea.cap-input');
-  if (cap) cap.value = (document.getElementById('rmTop').value || 'New collection') + ' ✨' + (names.length ? '\n' + names.join(' · ') : '') + '\n' + (document.getElementById('rmBottom').value || '') + '\n\n#handmade #shopsmall #pressonnails';
+  if (cap) cap.value = head + ' ✨' + (names.length ? '\n' + names.join(' · ') : '') + (msc ? '\n📍 Find us at Market Street Creatives' : '') + '\n\n#MarketStreetCreatives #handmade #shopsmall';
   switchTo('s-create2');
 }
-function finishMode(isReel){
-  const scr = document.getElementById('s-create2');
-  scr.querySelector('.hdr-title').textContent = isReel ? 'Finish your reel' : 'Finish your post';
-  scr.querySelector('.hdr-sub').textContent = isReel ? 'Your reel is made. Check the caption, then share' : 'Add photos, tweak, share';
-  scr.querySelector('.scr-hdr').classList.toggle('periwinkle', isReel); scr.querySelector('.scr-hdr').classList.toggle('teal', !isReel);
-  scr.querySelector('.stepper').style.display = isReel ? 'none' : '';
-  scr.querySelector('.tools-row').style.display = isReel ? 'none' : '';
-  if (!isReel) { const v = document.getElementById('prevVid'); v.pause(); v.style.display = 'none'; }
+function finishMode(kind){
+  const scr = document.getElementById('s-create2'), word = { post: 'post', story: 'story', reel: 'reel' }[kind] || 'post';
+  scr.querySelector('.hdr-title').textContent = 'Finish your ' + word;
+  scr.querySelector('.hdr-sub').textContent = 'Check the caption, then share';
+  scr.querySelector('.scr-hdr').classList.toggle('periwinkle', kind === 'reel'); scr.querySelector('.scr-hdr').classList.toggle('teal', kind !== 'reel');
+  scr.querySelector('.stepper').style.display = 'none';
+  scr.querySelector('.tools-row').style.display = 'none';
+  if (kind !== 'reel') { const v = document.getElementById('prevVid'); v.pause(); v.style.display = 'none'; }
 }
 
 /* ═══ tester: real share handoff ═══ */
