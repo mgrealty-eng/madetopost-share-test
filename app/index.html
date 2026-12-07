@@ -462,6 +462,10 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .ptbox .pchip i{font-style:normal;font-size:13px;}
 .ptnote{font-size:10px;font-weight:700;color:#aaa;width:100%;}
 
+/* ═══ v17 ═══ */
+.ig-bar .nx.off{color:#cfcfca;}
+.mtp-toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:#282828;color:white;font:800 13px "Nunito",sans-serif;padding:10px 16px;border-radius:20px;z-index:40;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.2);}
+
 /* ═══ tester: real phone = full screen ═══ */
 @media (max-width:520px){
   html,body{height:100%;}
@@ -477,8 +481,8 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 .t-plus{display:flex;align-items:center;justify-content:center;background:#d0cce8;color:#6478B4;font-size:22px;cursor:pointer;}
 .thumbs{flex-wrap:wrap;align-items:center;}
 .t-lbl{font-size:11px;font-weight:800;color:#888;margin-top:2px;}
-.tester-note{position:fixed;left:0;right:0;top:0;z-index:900;background:#282828;color:#fff;font:800 12px "Nunito",sans-serif;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;}
-.tester-note button{background:none;border:none;color:#64C8C8;font:900 12px "Nunito",sans-serif;margin-left:6px;}
+.tester-note{pointer-events:none;position:fixed;left:0;right:0;top:0;z-index:900;background:#282828;color:#fff;font:800 12px "Nunito",sans-serif;text-align:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px;}
+.tester-note button{pointer-events:auto;background:none;border:none;color:#64C8C8;font:900 12px "Nunito",sans-serif;margin-left:6px;}
 </style>
 </head>
 <body>
@@ -540,7 +544,7 @@ body{background:#111;min-height:100vh;display:flex;flex-direction:column;align-i
 
     <!-- ═══ v10: NEW POST (like Instagram's + screen) ═══ -->
     <div id="s-new" class="screen">
-      <div class="ig-bar"><button class="x" onclick="switchTo('s-home')" aria-label="Close">✕</button><b id="newTitle">New post</b><button class="nx" id="newNext" disabled onclick="newNext()">Next</button></div>
+      <div class="ig-bar"><button class="x" onclick="switchTo('s-home')" aria-label="Close">✕</button><b id="newTitle">New post</b><button class="nx" id="newNext" onclick="newNext()">Next</button></div>
       <div class="ig-tip"><span>📱</span><span>Add new photos with <b>+</b>, tap the ones you want, pick Post, Story or Reel below, then tap <b>Next</b>.</span></div>
       <div class="mk-box"><label>✨ Tell us what to make</label>
         <div class="mk-row"><textarea id="mkAsk" placeholder="e.g. Make a reel celebrating Christmas and introducing new items on the shelf at MSC"></textarea><button onclick="mkStart()">Make it ›</button></div>
@@ -1164,7 +1168,7 @@ function stuck(){
 
 /* ═══ v10: New post screen ═══ */
 let nFiles = [], nUrls = [], nCur = 0, nMulti = false, nSel = [], nModeV = 'post';
-function newStart(m){ nSel = []; nMulti = false; document.getElementById('newMulti').classList.remove('on'); newMode(m); newDraw(); switchTo('s-new'); }
+function newStart(m){ nCur = Math.max(0, nFiles.length - 1); nSel = nFiles.length ? [nCur] : []; nMulti = false; document.getElementById('newMulti').classList.remove('on'); newMode(m); newDraw(); switchTo('s-new'); }
 function newMode(m){
   nModeV = m;
   document.querySelectorAll('.ig-modes button').forEach(b => b.classList.toggle('on', b.dataset.m === m));
@@ -1207,10 +1211,10 @@ function newDraw(){
       const n = nSel.indexOf(k);
       return `<div class="${k === nCur ? 'cur' : ''}" onclick="newTap(${k})"><img src="${u}" alt="" onerror="const p=this.parentNode;this.remove();p.classList.add('ok');p.insertAdjacentText('afterbegin','✓')">${nMulti ? `<span class="num ${n >= 0 ? 'on' : ''}">${n >= 0 ? n + 1 : ''}</span>` : ''}</div>`;
     }).join('');
-  document.getElementById('newNext').disabled = !nSel.length;
+  document.getElementById('newNext').classList.toggle('off', !nSel.length);
 }
 function newNext(){
-  if (!nSel.length) return;
+  if (!nSel.length) { newHint(); return; }
   edStart(nModeV, nSel.map(k => nFiles[k]));
 }
 newDraw();
@@ -1223,7 +1227,7 @@ function mpOpen(){ return new Promise(res => { try { const r = indexedDB.open('m
 function mpSave(f){ if (!mpDB) return; try { const tx = mpDB.transaction('photos', 'readwrite'); const q = tx.objectStore('photos').add({ blob: f, name: f.name, type: f.type }); q.onsuccess = () => { f._id = q.result; }; } catch (e) {} }
 function mpDelete(f){ if (!mpDB || f._id == null) return; try { mpDB.transaction('photos', 'readwrite').objectStore('photos').delete(f._id); } catch (e) {} }
 mpOpen().then(() => { if (!mpDB) return; const q = mpDB.transaction('photos').objectStore('photos').getAll();
-  q.onsuccess = () => { q.result.forEach(r => { const f = new File([r.blob], r.name || 'photo.jpg', { type: r.type || r.blob.type }); f._id = r.id; nFiles.push(f); nUrls.push(URL.createObjectURL(f)); }); nCur = 0; newDraw(); }; });
+  q.onsuccess = () => { q.result.forEach(r => { const f = new File([r.blob], r.name || 'photo.jpg', { type: r.type || r.blob.type }); f._id = r.id; nFiles.push(f); nUrls.push(URL.createObjectURL(f)); }); nCur = nFiles.length - 1; if (!nSel.length && nFiles.length) nSel = [nCur]; newDraw(); }; });
 function newRemove(){
   if (!nFiles.length) return; mpDelete(nFiles[nCur]); nFiles.splice(nCur, 1); nUrls.splice(nCur, 1);
   nSel = nSel.filter(k => k !== nCur).map(k => k > nCur ? k - 1 : k); nCur = Math.max(0, Math.min(nCur, nFiles.length - 1)); newDraw();
@@ -1242,7 +1246,7 @@ function edStart(mode, files){
   document.getElementById('edPlay').style.display = mode === 'reel' ? '' : 'none';
   edSlides = files.filter(f => (f.type || 'image/').startsWith('image/')).map(f => {
     const sl = { file: f, url: URL.createObjectURL(f), img: null, name: '' };
-    const im = new Image(); im.onload = () => { sl.img = im; edDraw(); }; im.onerror = () => { edSlides = edSlides.filter(x => x !== sl); edK = 0; edDraw(); }; im.src = sl.url; return sl;
+    const im = new Image(); im.onload = () => { sl.img = im; edDraw(); if (edPanel === 'looks') edThumbs(); }; im.onerror = () => { edSlides = edSlides.filter(x => x !== sl); edK = 0; edDraw(); }; im.src = sl.url; return sl;
   });
   edTab('looks'); switchTo('s-edit'); edDraw();
 }
@@ -1567,6 +1571,42 @@ function ptToggle(el){
 }
 ptDraw();
 
+/* ═══ v17: fixes from tap-by-tap testing ═══ */
+function newHint(){
+  const scr = document.getElementById('s-new'); scr.querySelectorAll('.mtp-toast').forEach(t => t.remove());
+  const t = document.createElement('div'); t.className = 'mtp-toast';
+  t.textContent = nFiles.length ? 'Tap a photo below first' : 'Tap + to add your photos first';
+  t.style.top = (scr.scrollTop + 70) + 'px'; scr.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+const _edNext17 = edNext;
+edNext = async function(){
+  await _edNext17();
+  if (document.querySelector('.screen.active')?.id !== 's-create2') return;
+  const n = (edOut || []).length, l = document.querySelector('#thumbs .t-lbl');
+  const word = edMode === 'reel' ? 'Reel ready' : n + ' ' + (edMode === 'story' ? 'stor' + (n > 1 ? 'ies' : 'y') : 'photo' + (n > 1 ? 's' : '')) + ' ready';
+  if (l) l.textContent = word + ' · tap to edit';
+  else { const d = document.createElement('div'); d.className = 't-lbl'; d.textContent = word + ' · tap to edit'; document.getElementById('thumbs').appendChild(d); }
+  document.getElementById('previewZone').onclick = () => switchTo('s-edit');
+};
+const _newNext17 = newNext;
+newNext = function(){ document.getElementById('previewZone').onclick = () => document.getElementById('multiUpload').click(); return _newNext17(); };
+// Instagram guide matches what was made
+const GIG = GSTEPS.ig.slice(), GQIG = GQUICK.ig.slice();
+function gAdapt(){
+  const kind = (document.getElementById('s-create2').querySelector('.hdr-title').textContent.match(/reel|story/) || ['post'])[0];
+  GSTEPS.ig = GIG.slice(); GQUICK.ig = GQIG.slice();
+  if (kind === 'reel') {
+    GSTEPS.ig[2] = ['Tap "Reel"', 'Instagram asks where to post. Tap Reel, so your video goes up as a Reel.', GIG[2][2].replace(/left:20%;top:27%/, 'left:20%;top:63%')];
+    GQUICK.ig[1] = 'Tap Reel';
+  } else if (kind === 'story') {
+    GSTEPS.ig[2] = ['Tap "Story"', 'Instagram asks where to post. Tap Story.', GIG[2][2].replace(/left:20%;top:27%/, 'left:20%;top:44%')];
+    GSTEPS.ig[3] = ['Tap "Your story"', 'Stories don\'t have a caption, so there is nothing to paste. Tap Your story at the bottom left. Then come back here.', GIG[3][2]];
+    GSTEPS.ig.length = 4; GQUICK.ig = ['Tap the Instagram icon', 'Tap Story', 'Tap Your story'];
+  }
+}
+const _startShare17 = startShare;
+startShare = function(){ gAdapt(); return _startShare17(); };
+
 /* ═══ tester: real share handoff ═══ */
 let tFiles = [], tAway = false, tSample = null;
 document.getElementById('multiUpload').setAttribute('accept', 'image/*');
@@ -1624,6 +1664,7 @@ multiPreview = function(input){
     lbl.textContent = files.length + ' added'; row.appendChild(lbl);
   });
 })();
+setTimeout(() => { const n = document.getElementById('tnote'); if (n) n.remove(); }, 5000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && tAway) { tAway = false; comeBack(); } });
 function alertSheet(msg){
   document.getElementById('doneTitle').textContent = 'Not shared';
