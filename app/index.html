@@ -1246,7 +1246,7 @@ function edStart(mode, files){
   document.getElementById('edPlay').style.display = mode === 'reel' ? '' : 'none';
   edSlides = files.filter(f => (f.type || 'image/').startsWith('image/')).map(f => {
     const sl = { file: f, url: URL.createObjectURL(f), img: null, name: '' };
-    const im = new Image(); im.onload = () => { sl.img = im; edDraw(); if (edPanel === 'looks') edThumbs(); }; im.onerror = () => { edSlides = edSlides.filter(x => x !== sl); edK = 0; edDraw(); }; im.src = sl.url; return sl;
+    const im = new Image(); im.onload = () => { sl.img = edShrink(im); edDraw(); if (edPanel === 'looks') edThumbs(); }; im.onerror = () => { edSlides = edSlides.filter(x => x !== sl); edK = 0; edDraw(); }; im.src = sl.url; return sl;
   });
   edTab('looks'); switchTo('s-edit'); edDraw();
 }
@@ -1276,7 +1276,7 @@ function edUI(){
   if (edSelS) document.getElementById('edAll').classList.toggle('on', !!edSelS.all);
 }
 function edThumbs(){
-  const off = document.createElement('canvas'); off.width = 1080; off.height = edCv.height; const og = off.getContext('2d'); const keep = edLookV;
+  const off = edScratch(1080, edCv.height); const og = off.getContext('2d'); const keep = edLookV;
   document.querySelectorAll('#edLooks div').forEach(d => { edLookV = d.dataset.l; edFrame(og, 1080, off.height, edK, 0, true, false);
     const c = d.querySelector('canvas'); c.height = Math.round(84 * off.height / 1080); c.getContext('2d').drawImage(off, 0, 0, 84, c.height); });
   edLookV = keep;
@@ -1401,7 +1401,7 @@ function edBusy(on, text){ document.getElementById('edBusy').classList.toggle('o
 async function edMakeVideo(){
   const type = edType(); if (!type || !edCv.captureStream) return null;
   edRec = true; edSelS = null; edBusy(true, 'Making your reel…');
-  const stream = edCv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 6e6 });
+  const stream = edCv.captureStream(30), rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 4e6 });
   const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data); const done = new Promise(r => rec.onstop = r);
   edFrame(edG, edCv.width, edCv.height, 0, 0, false, false); rec.start(500);
   const bar = document.getElementById('edBar'); await edRun((t, total) => bar.style.width = Math.round(100 * t / total) + '%');
@@ -1412,10 +1412,10 @@ async function edMakeVideo(){
 }
 async function edMakeImages(){
   edBusy(true, edMode === 'story' ? 'Making your story…' : 'Making your post…'); const out = [];
-  const c = document.createElement('canvas'); c.width = edCv.width; c.height = edCv.height; const g = c.getContext('2d');
+  const c = edScratch(edCv.width, edCv.height); const g = c.getContext('2d');
   for (let k = 0; k < edSlides.length; k++) {
     edFrame(g, c.width, c.height, k, 0, true, false); document.getElementById('edBar').style.width = Math.round(100 * (k + 1) / edSlides.length) + '%';
-    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92)); if (!b || b.size < 1000) throw new Error('the phone could not save the picture (memory)');
     out.push(new File([b], 'madetopost-' + edMode + '-' + (k + 1) + '.jpg', { type: 'image/jpeg' }));
   }
   edBusy(false); return out;
@@ -1606,6 +1606,32 @@ function gAdapt(){
 }
 const _startShare17 = startShare;
 startShare = function(){ gAdapt(); return _startShare17(); };
+
+/* ═══ v18: iPhone-safe editor Next ═══ */
+let edScr = null, edWorking = false;
+function edScratch(w, h){ if (!edScr) edScr = document.createElement('canvas'); if (edScr.width !== w) edScr.width = w; if (edScr.height !== h) edScr.height = h; return edScr; }
+function edShrink(im){            // largest side 1600px: plenty for 1080px posts, far less memory
+  const M = 1600, r = Math.min(1, M / Math.max(im.naturalWidth || im.width, im.naturalHeight || im.height));
+  if (r >= 1) return im;
+  const c = document.createElement('canvas'); c.width = Math.round((im.naturalWidth || im.width) * r); c.height = Math.round((im.naturalHeight || im.height) * r);
+  const g = c.getContext('2d'); if (!g) return im; g.drawImage(im, 0, 0, c.width, c.height); return c;
+}
+function edFail(why){
+  edRec = false; edPlaying = false; edBusy(false); edDraw();
+  document.getElementById('doneTitle').textContent = 'That didn\'t work';
+  document.getElementById('doneSub').textContent = (edMode === 'reel' ? 'Your phone couldn\'t make the video' : 'Your phone couldn\'t make the picture') + ' (' + why + '). Tap Next to try again, or try fewer photos. Please screenshot this for Marina.';
+  openModal('doneModal');
+}
+const _edNext18 = edNext;
+edNext = async function(){
+  if (edWorking) return; edWorking = true;
+  const limit = (edMode === 'reel' ? Math.max(edSlides.length, 1) * edSec * 1000 + 15000 : 30000);
+  try {
+    await Promise.race([_edNext18(), new Promise((_, no) => setTimeout(() => no(new Error('it took too long')), limit))]);
+    if (document.querySelector('.screen.active')?.id === 's-edit' && edSlides.length && !edOut) throw new Error('no file was made');
+  } catch (e) { edOut = null; edFail((e && e.message) || String(e)); }
+  finally { edWorking = false; }
+};
 
 /* ═══ tester: real share handoff ═══ */
 let tFiles = [], tAway = false, tSample = null;
